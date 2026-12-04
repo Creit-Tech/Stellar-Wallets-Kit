@@ -20,6 +20,7 @@ These are the current supported wallets/modules:
 | GHOSTSIG       | GhostsigModule      | /ghostsig       | Yes          |
 | Noir           | NoirModule          | /noir           | Yes          |
 | Locker Wallet  | LockerModule        | /locker         | Yes          |
+| MiniGo         | MiniGoModule        | /minigo         | Yes          |
 
 ## How to import a wallet's module?
 

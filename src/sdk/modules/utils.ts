@@ -16,6 +16,7 @@ import { ScopulyModule } from "./scopuly.module.ts";
 import { GhostsigModule } from "./ghostsig.module.ts";
 import { NoirModule } from "./noir.module.ts";
 import { LockerModule } from "./locker.module.ts";
+import { MiniGoModule } from "./minigo.module.ts";
 
 /**
  * This method returns all modules that don't require extra configuration before they can be loaded
@@ -45,6 +46,7 @@ export function defaultModules(opts?: {
     new GhostsigModule(),
     new NoirModule(),
     new LockerModule(),
+    new MiniGoModule(),
   ];
   return opts?.filterBy ? modules.filter(opts.filterBy) : modules;
 }
@@ -64,6 +66,7 @@ export function sep43Modules(opts?: { filterBy: (module: ModuleInterface) => boo
     new GhostsigModule(),
     new NoirModule(),
     new LockerModule(),
+    new MiniGoModule(),
   ];
   return opts?.filterBy ? modules.filter(opts.filterBy) : modules;
 }

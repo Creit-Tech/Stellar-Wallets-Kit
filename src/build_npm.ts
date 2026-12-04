@@ -89,6 +89,10 @@ await build({
       path: "./sdk/modules/metamask.module.ts",
     },
     {
+      name: "./modules/minigo",
+      path: "./sdk/modules/minigo.module.ts",
+    },
+    {
       name: "./modules/noir",
       path: "./sdk/modules/noir.module.ts",
     },

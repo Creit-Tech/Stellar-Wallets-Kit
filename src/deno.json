@@ -61,6 +61,7 @@
     "./modules/cactuslink": "./sdk/modules/cactuslink.module.ts",
     "./modules/dcent": "./sdk/modules/dcent.module.ts",
     "./modules/metamask": "./sdk/modules/metamask.module.ts",
+    "./modules/minigo": "./sdk/modules/minigo.module.ts",
     "./modules/utils": "./sdk/modules/utils.ts"
   },
   "fmt": {
