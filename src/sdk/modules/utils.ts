@@ -16,6 +16,7 @@ import { ScopulyModule } from "./scopuly.module.ts";
 import { GhostsigModule } from "./ghostsig.module.ts";
 import { NoirModule } from "./noir.module.ts";
 import { LockerModule } from "./locker.module.ts";
+import { xBullV2Module } from "./xbull-v2.module.ts";
 
 /**
  * This method returns all modules that don't require extra configuration before they can be loaded
@@ -33,6 +34,7 @@ export function defaultModules(opts?: {
     new FordefiModule(),
     new RabetModule(),
     new xBullModule(),
+    new xBullV2Module(),
     new LobstrModule(),
     new HanaModule(),
     new KleverModule(),
@@ -62,6 +64,7 @@ export function sep43Modules(opts?: { filterBy: (module: ModuleInterface) => boo
     new DcentModule(),
     new MetaMaskModule(),
     new GhostsigModule(),
+    new xBullV2Module(),
     new NoirModule(),
     new LockerModule(),
   ];

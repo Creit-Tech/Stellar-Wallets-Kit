@@ -117,6 +117,10 @@ await build({
       path: "./sdk/modules/xbull.module.ts",
     },
     {
+      name: "./modules/xbull-v2",
+      path: "./sdk/modules/xbull-v2.module.ts",
+    },
+    {
       name: "./modules/cactuslink",
       path: "./sdk/modules/cactuslink.module.ts",
     },

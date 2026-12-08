@@ -4,15 +4,19 @@
     "jsr:@std/encoding@1.0.10": "1.0.10",
     "jsr:@std/encoding@1.0.11": "1.0.11",
     "npm:@albedo-link/intent@0.12.0": "0.12.0",
+    "npm:@creit.tech/xbull-wallet-connect@0.4.0": "0.4.0",
     "npm:@deno/vite-plugin@^1.0.5": "1.0.6_vite@7.3.6",
     "npm:@ledgerhq/hw-app-str@7.2.8": "7.2.8",
     "npm:@ledgerhq/hw-transport-webusb@6.29.12": "6.29.12",
     "npm:@ledgerhq/hw-transport@6.31.12": "6.31.12",
+    "npm:@lobstrco/signer-extension-api@2.0.0": "2.0.0",
     "npm:@preact/preset-vite@^2.10.2": "2.10.6_@babel+core@7.29.7_vite@7.3.6_preact@10.29.8",
     "npm:@preact/signals@2.9.0": "2.9.0_preact@10.29.8",
     "npm:@reown/appkit@1.8.21": "1.8.21_@types+react@19.2.18",
+    "npm:@stellar/freighter-api@6.0.0": "6.0.0",
     "npm:@stellar/stellar-sdk@17": "17.0.0",
     "npm:@trezor/connect-web@10.0.0-alpha.1": "10.0.0-alpha.1_tslib@2.8.1",
+    "npm:@trezor/connect-web@10.0.0-beta.1": "10.0.0-beta.1_tslib@2.8.1",
     "npm:@twind/core@1.1.3": "1.1.3",
     "npm:@twind/preset-autoprefix@1.0.7": "1.0.7_@twind+core@1.1.3",
     "npm:@twind/preset-tailwind@1.1.4": "1.1.4_@twind+core@1.1.3",
@@ -239,6 +243,14 @@
         "preact@10.24.2",
         "viem",
         "zustand"
+      ]
+    },
+    "@creit.tech/xbull-wallet-connect@0.4.0": {
+      "integrity": "sha512-LrCUIqUz50SkZ4mv2hTqSmwews8CNRYVoZ9+VjLsK/1U8PByzXTxv1vZyenj6avRTG86ifpoeihz7D3D5YIDrQ==",
+      "dependencies": [
+        "rxjs",
+        "tweetnacl",
+        "tweetnacl-util"
       ]
     },
     "@deno/vite-plugin@1.0.6_vite@7.3.6": {
@@ -468,6 +480,9 @@
       "dependencies": [
         "@lit-labs/ssr-dom-shim"
       ]
+    },
+    "@lobstrco/signer-extension-api@2.0.0": {
+      "integrity": "sha512-jwlVyzMFF296iaNgMWn1lu+EU6BeUD4mgPurEsy8EygYNCrjA8igLpsDlXhfvXhst9tX5w4wRuTDX+FZtpfCug=="
     },
     "@msgpack/msgpack@3.1.2": {
       "integrity": "sha512-JEW4DEtBzfe8HvUYecLU9e6+XJnKDlUAIve8FvPzF3Kzs6Xo/KuZkZJsDH0wJXl/qEZbeeE7edxDNY3kMs39hQ=="
@@ -1242,6 +1257,13 @@
         "@solana/transaction-messages"
       ]
     },
+    "@stellar/freighter-api@6.0.0": {
+      "integrity": "sha512-8CTQcKQmTq/wL715ZUzn1x1POpR0eYhYPKEiaeA7AT0WYBOauOGTxfWPFtSidX3ohAlJZP5HFXy1kG29cVjqxw==",
+      "dependencies": [
+        "buffer",
+        "semver@7.7.1"
+      ]
+    },
     "@stellar/js-xdr@5.0.0": {
       "integrity": "sha512-HBDNKnxr+ecdaEmbZ0mcKkirOF8tXXEbWSw34P3wT40Tn3g+u+cCH17xAWZymzscq8cojHB8340pR8QNVaD32w=="
     },
@@ -1266,32 +1288,72 @@
     "@trezor/connect-common@10.0.0-alpha.1_tslib@2.8.1": {
       "integrity": "sha512-tuvM72XHACogT/fkp9D8wyzTE8h4X9emYUhvFs2pdTyIfTFs5RHDbcHQWFsvJgJoTK0H44XSSJb8pORijRfn9A==",
       "dependencies": [
-        "@trezor/device-utils",
-        "@trezor/protobuf",
+        "@trezor/device-utils@10.0.0-alpha.1",
+        "@trezor/protobuf@10.0.0-alpha.1_tslib@2.8.1",
         "@trezor/protocol",
-        "@trezor/schema-utils",
-        "@trezor/type-utils",
-        "@trezor/utils",
+        "@trezor/schema-utils@10.0.0-alpha.1_tslib@2.8.1",
+        "@trezor/type-utils@10.0.0-alpha.1",
+        "@trezor/utils@10.0.0-alpha.1_tslib@2.8.1",
+        "tslib@2.8.1"
+      ]
+    },
+    "@trezor/connect-common@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-iRXsc9e84IQsqn/hb4PpFnmt/ozMezmRmN/diAK/KbDCYPPBvzbMQRAs/ZCClO2YbhbxmYUX//4NveX+FCZeAw==",
+      "dependencies": [
+        "@trezor/crypto-utils",
+        "@trezor/device-utils@10.0.0-beta.1",
+        "@trezor/protobuf@10.0.0-beta.1_tslib@2.8.1",
+        "@trezor/protocol",
+        "@trezor/schema-utils@10.0.0-beta.1_tslib@2.8.1",
+        "@trezor/type-utils@10.0.0-beta.1",
+        "@trezor/utils@10.0.0-beta.1_tslib@2.8.1",
         "tslib@2.8.1"
       ]
     },
     "@trezor/connect-web@10.0.0-alpha.1_tslib@2.8.1": {
       "integrity": "sha512-CW1ZXzXNVYrJ2WuYneLK2LznkRAfKxRPB3vJyv1U2gia5Q7hsblImITsutLOztO0C2xO1sfETTCyVzfRkRVJEA==",
       "dependencies": [
-        "@trezor/connect-common",
-        "@trezor/utils",
-        "@trezor/websocket-client",
+        "@trezor/connect-common@10.0.0-alpha.1_tslib@2.8.1",
+        "@trezor/utils@10.0.0-alpha.1_tslib@2.8.1",
+        "@trezor/websocket-client@10.0.0-alpha.1_tslib@2.8.1",
+        "tslib@2.8.1"
+      ]
+    },
+    "@trezor/connect-web@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-zfYNRYJU4wC1tOxU57YIgB3zt134AVJmVLe/vxIuqyl1IIIm7sanWaz6ff1khJHRiKkYzneExmFNNUlQRPVC3A==",
+      "dependencies": [
+        "@trezor/connect-common@10.0.0-beta.1_tslib@2.8.1",
+        "@trezor/utils@10.0.0-beta.1_tslib@2.8.1",
+        "@trezor/websocket-client@10.0.0-beta.1_tslib@2.8.1",
+        "tslib@2.8.1"
+      ]
+    },
+    "@trezor/crypto-utils@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-BokMrEgCm6QIwjIfwHZZswbvRRLjGHvS70uMqVcZIOofIIqD+pGXWi2Ll8KW3ZZmIztZqZWPFKUrW2hfH07z+w==",
+      "dependencies": [
+        "@trezor/type-utils@10.0.0-beta.1",
         "tslib@2.8.1"
       ]
     },
     "@trezor/device-utils@10.0.0-alpha.1": {
       "integrity": "sha512-93LhEqH8uKCZHLtF+62uxd3/PXCfqpK4Z98ztfGu5vrtmoONb9dV8Falha0b3KXPDrQ10TUKasFGKLg570Z/Ew=="
     },
+    "@trezor/device-utils@10.0.0-beta.1": {
+      "integrity": "sha512-Hms2U0lv6lUh4eNtYHz2/347/aYkl0l1U5cMLYDu8X0gLf2NGDYEnRC3QGVR1hm9Ha2bzjjgEI25J4Xrz6O+CQ=="
+    },
     "@trezor/protobuf@10.0.0-alpha.1_tslib@2.8.1": {
       "integrity": "sha512-aCUyqAr7Sho9TequaNAjnf27mgae6qzesNrOgB19bUrDrhaDDd/2eyr2SrrY1G4hPYkTyBC0jymvQnozn9f/kA==",
       "dependencies": [
         "@bufbuild/protobuf",
-        "@trezor/schema-utils",
+        "@trezor/schema-utils@10.0.0-alpha.1_tslib@2.8.1",
+        "tslib@2.8.1"
+      ]
+    },
+    "@trezor/protobuf@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-kwKaQloSdfSnIvuERp2sFYdqrk6QUZz8EmIXzPbAgZ+SPPhrpapU00GnVxpg4lR/P8cWHtb/8BKG82lU+Lp3ZQ==",
+      "dependencies": [
+        "@bufbuild/protobuf",
+        "@trezor/schema-utils@10.0.0-beta.1_tslib@2.8.1",
         "tslib@2.8.1"
       ]
     },
@@ -1305,13 +1367,25 @@
       "integrity": "sha512-0beYv0b0De3Z60sZzM1T+IrYwXeNL+7RKfLokTvqEFDzsQkwxhYrIX47FsBhGsOmGWx9x4+65dxDbnyd4wZT6g==",
       "dependencies": [
         "@sinclair/typebox",
-        "@trezor/type-utils",
+        "@trezor/type-utils@10.0.0-alpha.1",
+        "ts-mixer",
+        "tslib@2.8.1"
+      ]
+    },
+    "@trezor/schema-utils@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-a1+6MfvqWFGuAJ+NfFAUOfxoMmtOC1s97GwW43vOSnOxRi5JT1LqRrOWfdZWLMap/uIXRRHAHD8B96xtTrLqlg==",
+      "dependencies": [
+        "@sinclair/typebox",
+        "@trezor/utils@10.0.0-beta.1_tslib@2.8.1",
         "ts-mixer",
         "tslib@2.8.1"
       ]
     },
     "@trezor/type-utils@10.0.0-alpha.1": {
       "integrity": "sha512-wK75rrwlyXFgPfdHQFRbeKCoj+orQLXKj7rliMK30z+F1y+rEcfv/MW2VP48Q9mL5pea+ZX1nRnb4hYx1v38Ow=="
+    },
+    "@trezor/type-utils@10.0.0-beta.1": {
+      "integrity": "sha512-W8tNL8j0oSJvGi85wzacmUowMDTZaL4ABDrbw6ByRlARxIhjcrBTcy6o9aO6ChABBAZuIEMty4mCeJmQttIhpw=="
     },
     "@trezor/utils@10.0.0-alpha.1_tslib@2.8.1": {
       "integrity": "sha512-A+txzREoeX2MO1AqocDBsMNe+R21jTx5kungXGuzeTRRevARLsYh8MPes0170uMjq4qNSgopBnYZK18WyksOmQ==",
@@ -1320,10 +1394,25 @@
         "tslib@2.8.1"
       ]
     },
+    "@trezor/utils@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-kKBYHzSwvfW9k1zkTukLscucsOuOJ08f3mnQGY0rYszgP7jBUdJ61zUdljIDZ73WaJsUb0/ZnnzGVxUHtdcGvw==",
+      "dependencies": [
+        "bignumber.js@11.1.5",
+        "tslib@2.8.1"
+      ]
+    },
     "@trezor/websocket-client@10.0.0-alpha.1_tslib@2.8.1": {
       "integrity": "sha512-129Ot1m+fDodRFBvav2d6v8nLxZLAl/udQP5l5W6jxQZcWUuviphDceT/juF8EvNGdw+L6OIu6fH+yCXARpFWQ==",
       "dependencies": [
-        "@trezor/utils",
+        "@trezor/utils@10.0.0-alpha.1_tslib@2.8.1",
+        "tslib@2.8.1",
+        "ws@8.21.3_bufferutil@4.1.0_utf-8-validate@6.0.6"
+      ]
+    },
+    "@trezor/websocket-client@10.0.0-beta.1_tslib@2.8.1": {
+      "integrity": "sha512-ctYcledlp3PRTeQluR2JG5t9eeGa678kUIZjR+1/vPgjM3D1Hd/54BY0is1SytkG3LXb0MDvi0OKpP5ZG+fSFw==",
+      "dependencies": [
+        "@trezor/utils@10.0.0-beta.1_tslib@2.8.1",
         "tslib@2.8.1",
         "ws@8.21.3_bufferutil@4.1.0_utf-8-validate@6.0.6"
       ]
@@ -2526,6 +2615,10 @@
       "integrity": "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==",
       "bin": true
     },
+    "semver@7.7.1": {
+      "integrity": "sha512-hlq8tAfn0m/61p4BVRcPzIGr6LKiMwo4VM6dGi6pt4qcRkmNzTcWq6eCEjEh+qXjkMDvPlOFFSGwQjoEa6gyMA==",
+      "bin": true
+    },
     "semver@7.7.2": {
       "integrity": "sha512-RF0Fw+rO5AMf9MAyaRXI4AV0Ulj5lMHqVxxdSgiVbixSCXoEmmX/jk0CuJw4+3SqroYO9VoUh+HcuJivvtJemA==",
       "bin": true
@@ -2604,6 +2697,12 @@
     },
     "tslib@2.8.1": {
       "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="
+    },
+    "tweetnacl-util@0.15.1": {
+      "integrity": "sha512-RKJBIj8lySrShN4w6i/BonWp2Z/uxwC3h4y7xsRrpP59ZboCd0GpEVsOnMDYLMmKBpYhb5TgHzZXy7wTfYFBRw=="
+    },
+    "tweetnacl@1.0.3": {
+      "integrity": "sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw=="
     },
     "ufo@1.6.4": {
       "integrity": "sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA=="
@@ -2804,7 +2903,7 @@
       "npm:vite@^7.0.6"
     ],
     "links": {
-      "jsr:@creit-tech/stellar-wallets-kit@2.7.1": {
+      "jsr:@creit-tech/stellar-wallets-kit@2.8.0": {
         "dependencies": [
           "jsr:@deno/dnt@0.43.2",
           "jsr:@std/bytes@1.0.6",

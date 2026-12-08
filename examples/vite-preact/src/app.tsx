@@ -15,6 +15,7 @@ import { LobstrModule } from "@creit-tech/stellar-wallets-kit/modules/lobstr";
 import { RabetModule } from "@creit-tech/stellar-wallets-kit/modules/rabet";
 import { TrezorModule } from "@creit-tech/stellar-wallets-kit/modules/trezor";
 import { xBullModule } from "@creit-tech/stellar-wallets-kit/modules/xbull";
+import { xBullV2Module } from "@creit-tech/stellar-wallets-kit/modules/xbull-v2";
 import { WalletConnectModule } from "@creit-tech/stellar-wallets-kit/modules/wallet-connect";
 
 import {
@@ -44,6 +45,9 @@ StellarWalletsKit.init({
       email: "test@email.com",
     }),
     new xBullModule(),
+    new xBullV2Module({
+      origin: "https://wallet-local.xbull.io",
+    }),
     new WalletConnectModule({
       projectId: "4e0b84f6ba6bedf7c7f041d919a9f039",
       metadata: {
