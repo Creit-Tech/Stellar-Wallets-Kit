@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### 2.9.0 (2026-12-08)
+
+### Add
+
+- Add xBull v2 module
+- Add Noir Wallet (PR [#124](https://github.com/Creit-Tech/Stellar-Wallets-Kit/pull/124))
+- Add Locker Wallet (PR [#125](https://github.com/Creit-Tech/Stellar-Wallets-Kit/pull/125))
+
 ### 2.8.0 (2026-10-28)
 
 ### Change

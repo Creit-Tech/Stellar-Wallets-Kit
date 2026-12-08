@@ -17,7 +17,7 @@
   "imports": {
     "@deno/vite-plugin": "npm:@deno/vite-plugin@^1.0.5",
     "@preact/preset-vite": "npm:@preact/preset-vite@^2.10.2",
-    "@creit-tech/stellar-wallets-kit": "jsr:@creit-tech/stellar-wallets-kit@^2.6.0",
+    "@creit-tech/stellar-wallets-kit": "jsr:@creit-tech/stellar-wallets-kit@2",
     "@std/encoding": "jsr:@std/encoding@1.0.11",
     "@stellar/stellar-sdk": "npm:@stellar/stellar-sdk@^17.0.0",
     "buffer": "npm:buffer@^6.0.3",
