@@ -1,0 +1,357 @@
+{
+  "name": "@stellar-wallets-kit/modules",
+  "version": "3.0.0-beta.1",
+  "description": "Built-in wallet modules for Stellar Wallets Kit",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./wallets/albedo": {
+      "import": {
+        "types": "./dist/types/wallets/albedo.d.ts",
+        "default": "./dist/wallets/albedo.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/albedo.d.cts",
+        "default": "./dist/wallets/albedo.cjs"
+      }
+    },
+    "./wallets/bitget": {
+      "import": {
+        "types": "./dist/types/wallets/bitget.d.ts",
+        "default": "./dist/wallets/bitget.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/bitget.d.cts",
+        "default": "./dist/wallets/bitget.cjs"
+      }
+    },
+    "./wallets/fordefi": {
+      "import": {
+        "types": "./dist/types/wallets/fordefi.d.ts",
+        "default": "./dist/wallets/fordefi.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/fordefi.d.cts",
+        "default": "./dist/wallets/fordefi.cjs"
+      }
+    },
+    "./wallets/freighter": {
+      "import": {
+        "types": "./dist/types/wallets/varial.d.ts",
+        "default": "./dist/wallets/varial.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/varial.d.cts",
+        "default": "./dist/wallets/varial.cjs"
+      }
+    },
+    "./wallets/varial": {
+      "import": {
+        "types": "./dist/types/wallets/varial.d.ts",
+        "default": "./dist/wallets/varial.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/varial.d.cts",
+        "default": "./dist/wallets/varial.cjs"
+      }
+    },
+    "./wallets/ghostsig": {
+      "import": {
+        "types": "./dist/types/wallets/ghostsig.d.ts",
+        "default": "./dist/wallets/ghostsig.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/ghostsig.d.cts",
+        "default": "./dist/wallets/ghostsig.cjs"
+      }
+    },
+    "./wallets/hana": {
+      "import": {
+        "types": "./dist/types/wallets/hana.d.ts",
+        "default": "./dist/wallets/hana.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/hana.d.cts",
+        "default": "./dist/wallets/hana.cjs"
+      }
+    },
+    "./wallets/hotwallet": {
+      "import": {
+        "types": "./dist/types/wallets/hotwallet.d.ts",
+        "default": "./dist/wallets/hotwallet.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/hotwallet.d.cts",
+        "default": "./dist/wallets/hotwallet.cjs"
+      }
+    },
+    "./wallets/klever": {
+      "import": {
+        "types": "./dist/types/wallets/klever.d.ts",
+        "default": "./dist/wallets/klever.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/klever.d.cts",
+        "default": "./dist/wallets/klever.cjs"
+      }
+    },
+    "./wallets/ledger": {
+      "import": {
+        "types": "./dist/types/wallets/ledger.d.ts",
+        "default": "./dist/wallets/ledger.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/ledger.d.cts",
+        "default": "./dist/wallets/ledger.cjs"
+      }
+    },
+    "./wallets/locker": {
+      "import": {
+        "types": "./dist/types/wallets/locker.d.ts",
+        "default": "./dist/wallets/locker.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/locker.d.cts",
+        "default": "./dist/wallets/locker.cjs"
+      }
+    },
+    "./wallets/lobstr": {
+      "import": {
+        "types": "./dist/types/wallets/lobstr.d.ts",
+        "default": "./dist/wallets/lobstr.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/lobstr.d.cts",
+        "default": "./dist/wallets/lobstr.cjs"
+      }
+    },
+    "./wallets/metamask": {
+      "import": {
+        "types": "./dist/types/wallets/metamask.d.ts",
+        "default": "./dist/wallets/metamask.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/metamask.d.cts",
+        "default": "./dist/wallets/metamask.cjs"
+      }
+    },
+    "./wallets/noir": {
+      "import": {
+        "types": "./dist/types/wallets/noir.d.ts",
+        "default": "./dist/wallets/noir.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/noir.d.cts",
+        "default": "./dist/wallets/noir.cjs"
+      }
+    },
+    "./wallets/onekey": {
+      "import": {
+        "types": "./dist/types/wallets/onekey.d.ts",
+        "default": "./dist/wallets/onekey.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/onekey.d.cts",
+        "default": "./dist/wallets/onekey.cjs"
+      }
+    },
+    "./wallets/rabet": {
+      "import": {
+        "types": "./dist/types/wallets/rabet.d.ts",
+        "default": "./dist/wallets/rabet.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/rabet.d.cts",
+        "default": "./dist/wallets/rabet.cjs"
+      }
+    },
+    "./wallets/scopuly": {
+      "import": {
+        "types": "./dist/types/wallets/scopuly.d.ts",
+        "default": "./dist/wallets/scopuly.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/scopuly.d.cts",
+        "default": "./dist/wallets/scopuly.cjs"
+      }
+    },
+    "./wallets/trezor": {
+      "import": {
+        "types": "./dist/types/wallets/trezor.d.ts",
+        "default": "./dist/wallets/trezor.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/trezor.d.cts",
+        "default": "./dist/wallets/trezor.cjs"
+      }
+    },
+    "./wallets/wallet-connect": {
+      "import": {
+        "types": "./dist/types/wallets/wallet-connect.d.ts",
+        "default": "./dist/wallets/wallet-connect.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/wallet-connect.d.cts",
+        "default": "./dist/wallets/wallet-connect.cjs"
+      }
+    },
+    "./wallets/xbull": {
+      "import": {
+        "types": "./dist/types/wallets/xbull.d.ts",
+        "default": "./dist/wallets/xbull.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/xbull.d.cts",
+        "default": "./dist/wallets/xbull.cjs"
+      }
+    },
+    "./wallets/xbull-v2": {
+      "import": {
+        "types": "./dist/types/wallets/xbull-v2.d.ts",
+        "default": "./dist/wallets/xbull-v2.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/xbull-v2.d.cts",
+        "default": "./dist/wallets/xbull-v2.cjs"
+      }
+    },
+    "./wallets/cactuslink": {
+      "import": {
+        "types": "./dist/types/wallets/cactuslink.d.ts",
+        "default": "./dist/wallets/cactuslink.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/cactuslink.d.cts",
+        "default": "./dist/wallets/cactuslink.cjs"
+      }
+    },
+    "./wallets/dcent": {
+      "import": {
+        "types": "./dist/types/wallets/dcent.d.ts",
+        "default": "./dist/wallets/dcent.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/dcent.d.cts",
+        "default": "./dist/wallets/dcent.cjs"
+      }
+    },
+    "./wallets/utils": {
+      "import": {
+        "types": "./dist/types/wallets/utils.d.ts",
+        "default": "./dist/wallets/utils.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/utils.d.cts",
+        "default": "./dist/wallets/utils.cjs"
+      }
+    },
+    "./wallets/trezor-transform": {
+      "import": {
+        "types": "./dist/types/wallets/trezor-transform.d.ts",
+        "default": "./dist/wallets/trezor-transform.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/trezor-transform.d.cts",
+        "default": "./dist/wallets/trezor-transform.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack:check": "publint && attw --pack . --profile node16"
+  },
+  "wireit": {
+    "build": {
+      "command": "tsup && tsc -p tsconfig.build.json && node ../../scripts/sync-dcts.mjs",
+      "dependencies": [
+        "../core:build"
+      ],
+      "files": [
+        "index.ts",
+        "wallets/**/*.ts",
+        "utils/**/*.ts",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "tsup.config.ts",
+        "package.json",
+        "../../tsconfig.base.json",
+        "../../scripts/sync-dcts.mjs"
+      ],
+      "output": [
+        "dist/**"
+      ]
+    }
+  },
+  "keywords": [
+    "Stellar",
+    "Stellar Wallets",
+    "Wallet",
+    "Wallets",
+    "Ledger",
+    "Trezor",
+    "WalletConnect"
+  ],
+  "author": {
+    "name": "Creit Tech",
+    "url": "https://creit.tech"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Creit-Tech/Stellar-Wallets-Kit.git",
+    "directory": "packages/modules"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@albedo-link/intent": "0.12.0",
+    "@creit.tech/xbull-wallet-connect": "0.4.0",
+    "@hot-wallet/sdk": "1.0.11",
+    "@ledgerhq/hw-app-str": "7.2.8",
+    "@ledgerhq/hw-transport-webusb": "6.29.12",
+    "@lobstrco/signer-extension-api": "2.0.0",
+    "@metamask/multichain-api-client": "0.12.0",
+    "@reown/appkit": "1.8.21",
+    "@stellar/freighter-api": "6.0.0",
+    "@stellar/stellar-sdk": "^17.0.0",
+    "@trezor/connect-web": "10.0.0-beta.1",
+    "@walletconnect/sign-client": "2.23.0",
+    "@walletconnect/types": "2.23.9",
+    "buffer": "^6.0.3"
+  },
+  "peerDependencies": {
+    "@stellar-wallets-kit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@stellar-wallets-kit/core": "workspace:*",
+    "publint": "^0.3.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@arethetypeswrong/cli": "^0.18.0"
+  }
+}

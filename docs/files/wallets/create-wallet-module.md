@@ -1,150 +1,176 @@
-# Wallet Developers
+# Creating a wallet module
 
-If you're a wallet developer and you want your wallet to be added to the kit, you can do it by creating a "module"
-compatible with the kit.
+A wallet module adapts a wallet or signing service to the kit. Import the
+current V3 contracts from the headless core package (or from the default
+package's compatibility `/types` entry):
 
-This module needs to follow this interface:
+```ts
+import {
+  Kit,
+  ModuleType,
+  type HardwareWalletModuleInterface,
+  type IOnChangeEvent,
+  type ModuleContext,
+  type ModuleInterface,
+  type Unsubscribe,
+} from "@stellar-wallets-kit/core";
+```
 
-```typescript
-/**
- * A module is a "plugin" we can use within the kit so is able to handle a
- * specific type of wallet/service. There are some modules that are already
- * in the kit but any wallet developer can create their own modules
- */
-export interface ModuleInterface {
-  /**
-   * The Module type is used for filtering purposes, define the correct one in
-   * your module so we display it accordingly
-   */
+Third-party module packages should declare
+`@stellar-wallets-kit/core` as a peer dependency. Do not import
+workspace-internal source paths.
+
+## Required module contract
+
+Each hot/bridge module exposes product metadata and these operations:
+
+```ts
+interface RequiredModuleMembers {
   moduleType: ModuleType;
-
-  /**
-   * This ID of the module, you should expose this ID as a constant variable
-   * so developers can use it to show/filter this module if they need to.
-   */
   productId: string;
-
-  /**
-   * This is the name the kit will show in the builtin Modal.
-   */
   productName: string;
-
-  /**
-   * This is the URL where users can either download, buy and just know how to
-   * get the product.
-   */
   productUrl: string;
-
-  /**
-   * This icon will be displayed in the builtin Modal along with the product name.
-   */
   productIcon: string;
 
-  /**
-   * This function should return true is the wallet is installed and/or available.
-   * If for example this wallet/service doesn't need to be installed to be used,
-   * return `true`.
-   *
-   * Important:
-   * Your wallet/library needs to be able to answer this function in less than 1000ms.
-   * Otherwise, the kit will show it as unavailable
-   */
+  // Resolve within the kit's availability budget. Return false on unsupported platforms.
   isAvailable(): Promise<boolean>;
 
-  /**
-   * This method is optional and is only used if the wallet can handle changes in its state.
-   * For example if the user changes the current state of the wallet like it switches to another network, this should be triggered
-   */
-  onChange?(callback: (event: IOnChangeEvent) => void): void;
-
-  /**
-   * Function used to request the public key from the active account or
-   * specific path on a wallet.
-   *
-   * IMPORTANT: This method will do everything that is needed to get the address, in some wallets this could mean opening extra components for the user to pick (hardware wallets for example)
-   *
-   * @param params
-   * @param params.path - The path to tell the wallet which position to ask. This is commonly used in hardware wallets.
-   *
-   * @return Promise<{ address: string }>
-   */
+  // Request access/read an address. `path` is primarily for hardware wallets.
   getAddress(params?: { path?: string; skipRequestAccess?: boolean }): Promise<{ address: string }>;
 
-  /**
-   * A function to request a wallet to sign a built transaction in its XDR mode
-   *
-   * @param xdr - A Transaction or a FeeBumpTransaction
-   * @param opts - Options compatible with https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0043.md#signtransaction
-   * @param opts.networkPassphrase - The Stellar network to use when signing
-   * @param opts.address - The public key of the account that should be used to sign
-   * @param opts.path - This options is added for special cases like Hardware wallets
-   *
-   * @return Promise<{ signedTxXdr: string; signerAddress: string }>
-   */
   signTransaction(
     xdr: string,
-    opts?: {
-      networkPassphrase?: string;
-      address?: string;
-      path?: string;
-    },
+    opts?: { networkPassphrase?: string; address?: string; path?: string },
   ): Promise<{ signedTxXdr: string; signerAddress?: string }>;
 
-  /**
-   * A function to request a wallet to sign an AuthEntry XDR.
-   *
-   * @param authEntry - An XDR string version of `HashIdPreimageSorobanAuthorization`
-   * @param opts - Options compatible with https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0043.md#signauthentry
-   * @param opts.networkPassphrase - The Stellar network to use when signing
-   * @param opts.address - The public key of the account that should be used to sign
-   * @param opts.path - This options is added for special cases like Hardware wallets
-   *
-   * @return - Promise<{ signedAuthEntry: string; signerAddress: string }>
-   */
   signAuthEntry(
     authEntry: string,
-    opts?: {
-      networkPassphrase?: string;
-      address?: string;
-      path?: string;
-    },
+    opts?: { networkPassphrase?: string; address?: string; path?: string },
   ): Promise<{ signedAuthEntry: string; signerAddress?: string }>;
 
-  /**
-   * A function to request a wallet to sign an AuthEntry XDR.
-   *
-   * @param message - An arbitrary string rather than a transaction or auth entry
-   * @param opts - Options compatible with https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0043.md#signmessage
-   * @param opts.networkPassphrase - The Stellar network to use when signing
-   * @param opts.address - The public key of the account that should be used to sign
-   * @param opts.path - This options is added for special cases like Hardware wallets
-   *
-   * @return - Promise<{ signedMessage: string; signerAddress: string }>
-   */
   signMessage(
     message: string,
-    opts?: {
-      networkPassphrase?: string;
-      address?: string;
-      path?: string;
-    },
+    opts?: { networkPassphrase?: string; address?: string; path?: string },
   ): Promise<{ signedMessage: string; signerAddress?: string }>;
 
-  /**
-   * A function to request the current selected network in the wallet. This comes
-   * handy when you are dealing with a wallet that doesn't allow you to specify which network to use (For example Lobstr and Rabet)
-   *
-   * @return - Promise<{ network: string; networkPassphrase: string }>
-   */
   getNetwork(): Promise<{ network: string; networkPassphrase: string }>;
-
-  /**
-   * This method should be included if your wallet have some sort of async connection, for example WalletConnect
-   * Once this method is called, the module should clear all connections
-   */
-  disconnect?(): Promise<void>;
 }
 ```
 
-After your module is done, open a PR with the module and we will review. Make sure to list if your module requires some
-extra dependency like for example a polyfill of Buffer .
+If an operation is unsupported, reject with the kit/vendor error shape (or use
+`parseError` to normalize errors) rather than returning an empty successful
+result. Keep `productId` stable and unique. `isAvailable()` should complete in
+under one second, and optional `isPlatformWrapper()` should complete in under
+500 ms so availability discovery is not stalled.
+
+For a hardware module, `HardwareWalletModuleInterface` adds:
+
+```ts
+getAddresses(page?: number): Promise<Array<{ publicKey: string; index: number }>>;
+```
+
+## Optional methods and lifecycle hooks
+
+The full `ModuleInterface` also supports:
+
+```ts
+interface OptionalModuleMembers {
+  isPlatformWrapper?(): Promise<boolean>;
+  onChange?(callback: (event: IOnChangeEvent) => void): void | Unsubscribe;
+  attach?(context: ModuleContext): void;
+  detach?(): void;
+  disconnect?(): Promise<void>;
+  signAndSubmitTransaction?(
+    xdr: string,
+    opts?: { networkPassphrase?: string; address?: string },
+  ): Promise<{ status: "success" | "pending" }>;
+}
+```
+
+These hooks are optional; an existing V2 module does not need to add instance
+hooks just to satisfy V3.
+
+- **`attach(context)`** runs when a module is registered. Use the context for
+  the owning kit's network, active address, hardware/WalletConnect mappings,
+  disconnect action, and guarded `storage` rather than global kit state.
+- **`onChange(callback)`** reports account/network changes. Return an
+  unsubscribe function when possible. V2-style `void` implementations are
+  accepted, but must clean up their own listeners in `detach()` or
+  `disconnect()`.
+- **`detach()`** runs when the module is removed or its kit is disposed. Clear
+  context references and release listeners/resources that are not already
+  covered by the returned unsubscribe.
+- **`disconnect()`** closes wallet-owned asynchronous sessions/transports. The
+  kit awaits it and resets session state even if vendor cleanup fails.
+- **`signAndSubmitTransaction`** is for wallets that coordinate submission
+  themselves. It is not required for normal sign-then-submit application flows.
+
+## Account-change cleanup outline
+
+The following is a lifecycle excerpt; a real module also implements all
+required signing and address methods above:
+
+```ts
+class ExampleModule implements ModuleInterface {
+  // Product fields and required wallet methods are omitted in this excerpt.
+  private context?: ModuleContext;
+  private stopVendorListener?: Unsubscribe;
+
+  attach(context: ModuleContext): void {
+    this.context = context;
+  }
+
+  onChange(callback: (event: IOnChangeEvent) => void): Unsubscribe {
+    // `vendorSubscribe` must call the callback after address/network changes
+    // and return its own cleanup function.
+    const unsubscribeVendor = vendorSubscribe(callback);
+    let active = true;
+
+    const unsubscribe = (): void => {
+      if (!active) return;
+      active = false;
+      unsubscribeVendor();
+    };
+    this.stopVendorListener = unsubscribe;
+    return unsubscribe;
+  }
+
+  detach(): void {
+    this.stopVendorListener?.();
+    this.stopVendorListener = undefined;
+    this.context = undefined;
+  }
+
+  async disconnect(): Promise<void> {
+    this.stopVendorListener?.();
+    this.stopVendorListener = undefined;
+    await vendorDisconnect();
+  }
+}
+```
+
+Make cleanup idempotent and ensure a second subscription does not leave the
+first listener active. If a vendor requires polling or late-injected-provider
+discovery, stop its timers in both the returned unsubscribe and `detach()`.
+
+## Registration and ownership
+
+Create a new module object for every kit. Sharing one object between kits would
+also share its context, listeners, and wallet session, so registration rejects
+that usage:
+
+```ts
+const firstKit = new Kit({
+  modules: [new ExampleModule()],
+  storageNamespace: "my-app:first-wallet:",
+});
+const secondKit = new Kit({
+  modules: [new ExampleModule()],
+  storageNamespace: "my-app:second-wallet:",
+});
+```
+
+Finally, test availability timeouts, rejected requests, account/network change
+cleanup, repeated unsubscribe/detach calls, disconnect failures, and disposal
+with your wallet SDK mocked. These tests do not replace manual compatibility
+checks with a real wallet/device before publishing the integration.

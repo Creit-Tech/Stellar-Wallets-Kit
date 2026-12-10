@@ -1,20 +1,23 @@
 # Starting the kit
 
-The first step is starting the kit, this process will load and start everything that is needed to interact with all
-wallets. The only required value is defining your list of supported modules, you can either import just the specific
-modules you want or just going with the default list of modules that don't require any extra configuration. Here is an
-example:
+Initialize the static facade with the wallet modules your application supports.
+Keep browser initialization in the client path of an SSR application:
 
-```typescript
-import { StellarWalletsKit } from "@creit-tech/stellar-wallets-kit/sdk";
-import { defaultModules } from '@creit-tech/stellar-wallets-kit/modules/utils';
+```ts
+import { StellarWalletsKit } from "@stellar-wallets-kit/kit";
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
 
-StellarWalletsKit.init({modules: defaultModules()});
+StellarWalletsKit.init({ modules: defaultModules() });
 ```
 
-The parameters you can provide when starting the kit are:
+Wallet modules and list helpers are not exported from the default package root.
+`defaultModules()` includes integrations that need no constructor configuration;
+add WalletConnect, Ledger, Trezor, HOT Wallet, or a custom module explicitly
+when required.
 
-```typescript
+## Initialization parameters
+
+```ts
 export interface StellarWalletsKitInitParams {
   modules: ModuleInterface[];
   selectedWalletId?: string;
@@ -27,3 +30,8 @@ export interface StellarWalletsKitInitParams {
   };
 }
 ```
+
+Only `modules` is required. The facade operates on a shared default `Kit`; use
+`new Kit(config)` from core for independent ownership and storage options.
+Independent kits default to memory-only sessions; set a unique
+`storageNamespace` for each persistent multi-instance configuration.

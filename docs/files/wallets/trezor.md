@@ -1,36 +1,35 @@
-# Trezor Wallets
+# Trezor wallets
 
-The Trezor native library requires that you have the object "Buffer" globally available, this object needs to replicate
-the nature of the native NodeJS module. If you don't have this then your site will break as soon as the LedgerModule is
-imported.
+**Trezor (not Ledger)** requires its own application manifest and Trezor
+Connect browser/device flow. The module installs its vendor-required browser
+`Buffer` during lazy initialization, so no application-level polyfill is needed.
+The previous guides sometimes mixed these hardware-wallet warnings; use the
+configuration below specifically for `TrezorModule`.
 
-If you're using a framework that does not support polyfills then you might need to import it directly in your .html file
-**before** the kit is loaded.
-
-To import and include the module you can do it like this:
-
-```typescript
-import { StellarWalletsKit } from '@creit-tech/stellar-wallets-kit/sdk'
-import { defaultModules } from '@creit-tech/stellar-wallets-kit/modules/utils';
-import { TrezorModule } from "@creit-tech/stellar-wallets-kit/modules/trezor";
+```ts
+import { StellarWalletsKit } from "@stellar-wallets-kit/kit";
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
+import { TrezorModule } from "@stellar-wallets-kit/kit/modules/trezor";
 
 StellarWalletsKit.init({
   modules: [
     ...defaultModules(),
-    new TrezorModule(/* Params */),
+    new TrezorModule({
+      appName: "Your application",
+      appUrl: "https://your-app.example",
+      email: "support@your-app.example",
+    }),
   ],
 });
 ```
 
-## Required parameters
+Use your real application name, deployed HTTPS URL, and contact email in the
+manifest. Trezor Connect can open iframe/popup/device flows that require browser
+permissions and a user gesture.
 
-The Trezor library requires some parameters to be define before it can be loaded, here are the parameter your can
-provide:
+## Constructor parameters
 
-```typescript
-/**
- * These values are used to start the TrezorConnect library
- */
+```ts
 export interface ITrezorModuleParams {
   appUrl: string;
   appName: string;
@@ -41,15 +40,25 @@ export interface ITrezorModuleParams {
 }
 ```
 
-## Lazy load
+`lazyLoad` and `coreMode` configure the underlying Trezor Connect behavior; they
+do not make all Trezor imports or operations server-side safe.
 
-Be aware that the Trezor wallet needs to load before it can be used (for example before you can request a signature).
-This normally just takes a few seconds and probably users won't interact with it before that happens but keep that in
-mind.
+## Initialization and availability
 
-## Mnemonic paths
+The constructor stores the manifest without starting Trezor Connect. The vendor
+SDK is dynamically loaded and initialized during availability discovery or a
+wallet operation. Consequently, availability checks in a non-browser
+environment return `false`, and the first browser discovery/request can include
+SDK initialization time. Present loading and recoverable connection-error UI;
+do not assume the first click always completes immediately.
 
-Hardware wallets normally require you to provide the path at which the device will look for the account to use, this
-means that you will need to keep a list of them. This is something that is annoying and we know that so that's why the
-kit takes care of that, for you the developer you only need to care about getting the current active address and the
-user will be able to pick what address to use from the device.
+## Accounts and derivation paths
+
+Trezor uses paths such as `m/44'/148'/0'` for account discovery and signing. The
+built-in hardware account picker calls `getAddresses(page)` and associates the
+chosen address with its path on the owning kit. Direct callers can supply an
+explicit `path` or the previously selected `address`.
+
+The module does not support `signMessage`, `signAuthEntry`, or `getNetwork`.
+Handle rejected requests, unavailable devices, blocked popups, and initialization
+failures as wallet errors.

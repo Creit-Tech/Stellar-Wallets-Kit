@@ -1,30 +1,43 @@
-# Ledger Wallets
+# Ledger wallets
 
-The Ledger native library requires that you have the object "Buffer" globally available, this object needs to replicate
-the nature of the native NodeJS module. If you don't have this then your site will break as soon as the LedgerModule is
-imported.
+Ledger support has browser requirements in addition to the package install:
 
-If you're using a framework that does not support polyfills then you might need to import it directly in your .html file
-**before** the kit is loaded.
+- A WebUSB-capable browser and a supported device/transport path. Browsers or
+  embedded webviews without WebUSB cannot use this module directly.
+- A secure application context, user permission/user gesture where required,
+  and the Stellar app available on the device.
+  The Ledger module supplies its vendor-required browser `Buffer` immediately
+  before opening a transport. **You do not need to add a polyfill to your application
+  or HTML.** The implementation is scoped to this hardware integration and does
+  not affect the lightweight facade or unrelated modules. An application-provided
+  `globalThis.Buffer` is preserved when already present.
 
-To import and include the module you can do it like this:
+Register Ledger programmatically in the normal browser initialization:
 
-```typescript
-import { StellarWalletsKit } from '@creit-tech/stellar-wallets-kit/sdk'
-import { defaultModules } from '@creit-tech/stellar-wallets-kit/modules/utils';
-import { LedgerModule } from "@creit-tech/stellar-wallets-kit/modules/ledger";
+```ts
+import { StellarWalletsKit } from "@stellar-wallets-kit/kit";
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
+import { LedgerModule } from "@stellar-wallets-kit/kit/modules/ledger";
 
 StellarWalletsKit.init({
-  modules: [
-    ...defaultModules(),
-    new LedgerModule(),
-  ],
+  modules: [...defaultModules(), new LedgerModule()],
 });
 ```
 
-## Mnemonic paths
+## Accounts and derivation paths
 
-Hardware wallets normally require you to provide the path at which the device will look for the account to use, this
-means that you will need to keep a list of them. This is something that is annoying and we know that so that's why the
-kit takes care of that, for you the developer, you only need to care about getting the current active address, and the
-user will be able to pick what address to use from the device.
+Ledger uses derivation paths such as `44'/148'/0'`. The built-in hardware
+account picker calls `getAddresses(page)` and records the selected address/path
+on the owning kit. When signing directly, pass the `address` used during that
+selection or an explicit `path`:
+
+```ts
+const { signedTxXdr } = await StellarWalletsKit.signTransaction(unsignedXdr, {
+  address,
+  // Alternatively: path: "44'/148'/0'",
+});
+```
+
+The module does not support `signMessage`, `signAuthEntry`, or `getNetwork`.
+Handle disconnected transports, unsupported WebUSB, rejected requests, and an
+address that has not been loaded from the current device as wallet errors.

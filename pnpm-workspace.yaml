@@ -1,0 +1,29 @@
+packages:
+  - packages/*
+  - docs
+  - examples/*
+  - tests/e2e
+
+# Only install dependency versions that have been published for at least 72 hours.
+minimumReleaseAge: 4320
+
+# Dependency build scripts are denied by default in pnpm >= 10; only allow
+# the ones that are actually required to install and run correctly.
+allowBuilds:
+  esbuild: true
+  "@reown/appkit": true
+  # Optional native helpers have reviewed prebuilt artifacts; skip their builds.
+  bufferutil: false
+  secp256k1: false
+  utf-8-validate: false
+  "@parcel/watcher": false
+  lmdb: false
+  msgpackr-extract: false
+  sharp: false
+
+# Security patches grandfathered across vendor dependency ranges.
+overrides:
+  axios: ^1.20.0
+  postcss: ^8.5.18
+  sharp: ^0.35.5
+  zod: ^4.6.6

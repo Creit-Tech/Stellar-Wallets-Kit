@@ -1,44 +1,25 @@
-# Supported Wallets
+# Wallet modules
 
-These are the current supported wallets/modules:
+This V3 documentation uses the [supported wallet matrix](./supported-wallets-v3)
+as the source for module IDs, default-list inclusion, and configuration notes.
 
-| Wallet         | Module class        | Path            | Default list |
-|----------------|---------------------|-----------------|--------------|
-| Albedo         | AlbedoModule        | /albedo         | Yes          |
-| Varial         | VarialModule        | /freighter      | Yes          |
-| Hana           | HanaModule          | /hana           | Yes          |
-| Ledger         | LedgerModule        | /ledger         | No           |
-| Trezor         | TrezorModule        | /trezor         | No           |
-| Lobstr         | LobstrModule        | /lobstr         | Yes          |
-| Rabet          | RabetModule         | /rabet          | Yes          |
-| Wallet connect | WalletConnectModule | /wallet-connect | No           |
-| xBull          | xBullModule         | /xbull          | Yes          |
-| HOT            | HotWalletModule     | /hotwallet      | No           |
-| Klever         | KleverModule        | /klever         | Yes          |
-| OneKey         | OneKeyModule        | /onekey         | Yes          |
-| Bitget         | BitgetModule        | /bitget         | Yes          |
-| GHOSTSIG       | GhostsigModule      | /ghostsig       | Yes          |
-| Noir           | NoirModule          | /noir           | Yes          |
-| Locker Wallet  | LockerModule        | /locker         | Yes          |
+Import a specific integration from the default package's `./modules/*`
+subpaths:
 
-## How to import a wallet's module?
-
-All wallets modules are exported at the `/modules` path so you can add the wallet's `path` and get the module from
-there. Here is an example for importing xBull Wallet's module:
-
-```typescript
-import {xBullModule} from "@creit-tech/stellar-wallets-kit/modules/xbull";
+```ts
+import { xBullModule } from "@stellar-wallets-kit/kit/modules/xbull";
 ```
 
-## What is a default wallet?
+Or import the standard no-constructor-configuration list from the canonical
+helper path:
 
-Default wallets are all wallets included in the `default list`, this list includes all the modules that don't require
-any extra configuration or dependency. You can import all the wallets in this list like this:
-
-```typescript
-import {defaultModules} from '@creit-tech/stellar-wallets-kit/modules/utils';
+```ts
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
 ```
 
-You can see the difference for the developer using the kit between wallets being or not in the default
-list [here](/kit-structure.html#wallets-modules), so if you're a wallet developer we encourage you to ship your library
-in a way we can include it in the default list so is easier for developers to use it.
+For a standalone headless installation, the equivalent direct module-package
+paths are `@stellar-wallets-kit/modules/wallets/xbull` and
+`@stellar-wallets-kit/modules/wallets/utils`.
+
+To add an integration that the kit does not provide, implement the core
+`ModuleInterface` contract described in [creating a wallet module](./create-wallet-module).

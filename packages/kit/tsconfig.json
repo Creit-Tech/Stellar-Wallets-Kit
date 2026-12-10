@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": [
+    "index.ts",
+    "sdk/**/*.ts",
+    "state/**/*.ts",
+    "types/**/*.ts",
+    "components/**/*.ts",
+    "utils/**/*.ts",
+    "test/**/*.ts",
+    "vitest.config.ts",
+    "tsup.config.ts"
+  ],
+  "exclude": ["dist", "node_modules"]
+}

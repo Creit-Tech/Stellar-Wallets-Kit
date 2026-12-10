@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config/schema.json",
+  "commit": false,
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "docs",
+    "vite-preact",
+    "vite-react",
+    "nextjs",
+    "angular-example",
+    "vanilla-vite",
+    "webpack-example",
+    "v3-e2e-tests"
+  ],
+  "fixed": [
+    [
+      "@stellar-wallets-kit/core",
+      "@stellar-wallets-kit/modules",
+      "@stellar-wallets-kit/kit",
+      "@stellar-wallets-kit/react",
+      "@stellar-wallets-kit/angular"
+    ]
+  ]
+}

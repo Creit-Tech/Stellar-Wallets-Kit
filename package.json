@@ -1,0 +1,55 @@
+{
+  "name": "@creit-tech/stellar-wallets-kit-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "pnpm -r --filter './packages/**' typecheck",
+    "test": "pnpm -r --filter './packages/**' test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "docs:dev": "pnpm --filter docs dev",
+    "docs:build": "pnpm --filter docs build",
+    "examples:build": "pnpm -r --filter './examples/**' build",
+    "test:e2e": "pnpm examples:build && pnpm --filter v3-e2e-tests test",
+    "test:packed-examples": "node scripts/test-packed-examples.mjs",
+    "pack:check": "node scripts/pack-check.mjs",
+    "pack:test": "node scripts/test-packed-packages.mjs",
+    "test:release": "node --test scripts/*.test.mjs",
+    "size:check": "node scripts/size-budget.mjs",
+    "size:update": "node scripts/size-budget.mjs --update-baseline",
+    "verify:release": "pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:release && pnpm pack:check && pnpm size:check && node scripts/test-packed-packages.mjs --skip-build && pnpm test:e2e && pnpm test:packed-examples && pnpm docs:build",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release:publish": "node scripts/release.mjs",
+    "release:push-tags": "node scripts/push-release-tags.mjs",
+    "release:repair-tags": "node scripts/release.mjs --repair-tags",
+    "release:dry-run": "node scripts/release.mjs --dry-run",
+    "release": "pnpm verify:release && pnpm release:publish"
+  },
+  "wireit": {
+    "build": {
+      "dependencies": [
+        "./packages/core:build",
+        "./packages/modules:build",
+        "./packages/kit:build",
+        "./packages/react:build",
+        "./packages/angular:build"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "@eslint/js": "^9.36.0",
+    "eslint": "^9.36.0",
+    "prettier": "^3.6.2",
+    "typescript-eslint": "^8.45.0",
+    "wireit": "^0.15.0"
+  }
+}

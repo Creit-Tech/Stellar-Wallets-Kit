@@ -1,7 +1,34 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+## 3.0.0-beta.1
+
+### Major Changes
+
+- Move V3 to an npm-first monorepo with instance-owned core state, separate wallet modules, and React/Angular adapters.
+- Keep the static `StellarWalletsKit` facade and documented V2 module subpaths through compatibility exports. New independent instances use memory-only session state unless persistence is explicitly configured.
+- Keep the default package root lightweight: the facade and UI remain at the root, while wallet modules and `defaultModules()` use `./modules/*` imports.
+- Update the UI styles to adopt the Stellar Design System language by default while still allowing users to update the style themselves
+
+### Lifecycle, SSR, and packaging hardening
+
+- Add instance-bound `KitUi` sessions with explicit mount/cancellation handles, accessible modal behavior, scoped live themes, and sequenced connection requests. Static V2 facade methods remain delegates of the default instance.
+- Isolate new `Kit` storage by default, preserve legacy storage only for the default singleton, restore V2 initial event delivery, and implement atomic module registration plus `onChange`/disconnect/dispose cleanup.
+- Lazy-load and dispose WalletConnect, Trezor, and MetaMask vendor stacks. Add deterministic xBull V2/Ghostsig/Scopuly cleanup and awaited Ledger transport closure.
+- Provide genuine Vite, Webpack, React/Next.js, and Angular SSR/hydration examples, DOM and Playwright coverage, and external tarball/export consumers.
+- Publish Angular's generated `ng-packagr` output with semantic workspace ranges. Keep the default root lightweight and enforce every public package's `next`/stable dist-tag policy.
+- Add shared contracts for all 22 wallet modules, browser/production audits, and V3 bundle/tarball size baselines.
+
+### Dependency security updates
+
+- Multiple packages updated to version without critical secutiry reports.
+
+### Package names
+
+- Move the canonical packages to `@stellar-wallets-kit/*` and publish the default kit under `@creit.tech/stellar-wallets-kit` as a mirrored legacy package.
+
+---
+
+> The entries below are the preserved V2 legacy changelog.
 
 ### 2.9.0 (2026-12-08)
 

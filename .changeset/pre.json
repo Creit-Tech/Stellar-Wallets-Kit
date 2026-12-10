@@ -1,0 +1,18 @@
+{
+  "mode": "pre",
+  "tag": "beta",
+  "initialVersions": {
+    "@stellar-wallets-kit/core": "3.0.0-alpha.0",
+    "@stellar-wallets-kit/modules": "3.0.0-alpha.0",
+    "@stellar-wallets-kit/kit": "3.0.0-alpha.0",
+    "@stellar-wallets-kit/react": "3.0.0-alpha.0",
+    "@stellar-wallets-kit/angular": "3.0.0-alpha.0",
+    "docs": "3.0.0",
+    "vanilla-vite-example": "0.0.0",
+    "vite-preact-example": "0.0.0",
+    "vite-react-example": "0.0.0",
+    "nextjs-example": "0.0.0",
+    "angular-example": "0.0.0"
+  },
+  "changesets": []
+}

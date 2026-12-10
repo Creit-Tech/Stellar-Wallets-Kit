@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "description": "V3 owned ESM import-graph raw/gzip bytes and packed tarball bytes. Vendor implementations externalized by the build are represented by dependency/package checks, not double-counted here. This is a new V3 baseline, not a fabricated V2 comparison.",
+  "entries": {
+    "default-root": {
+      "rawBytes": 68381,
+      "gzipBytes": 18285,
+      "fileCount": 7
+    },
+    "default-modules": {
+      "rawBytes": 94874,
+      "gzipBytes": 30999,
+      "fileCount": 22
+    },
+    "wallet-connect": {
+      "rawBytes": 12407,
+      "gzipBytes": 3411,
+      "fileCount": 2
+    },
+    "ledger": {
+      "rawBytes": 6712,
+      "gzipBytes": 2402,
+      "fileCount": 3
+    },
+    "trezor": {
+      "rawBytes": 12693,
+      "gzipBytes": 4254,
+      "fileCount": 4
+    }
+  },
+  "tarballs": {
+    "core": 57233,
+    "modules": 197889,
+    "kit": 114123,
+    "legacy": 114137,
+    "react": 13565,
+    "angular": 7801
+  }
+}

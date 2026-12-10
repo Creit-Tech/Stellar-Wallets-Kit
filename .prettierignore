@@ -1,0 +1,9 @@
+# Generated output and intentionally unformatted source artifacts
+.pnpm-store/
+**/dist/
+**/.next/
+**/.vitepress/cache/
+**/test-results/
+**/playwright-report/
+CHANGELOG.md
+pnpm-lock.yaml

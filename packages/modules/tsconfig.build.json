@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist/types",
+    "rootDir": "."
+  },
+  "include": ["index.ts", "wallets/**/*.ts", "utils/**/*.ts"],
+  "exclude": ["**/*.test.ts", "test", "dist", "node_modules"]
+}

@@ -1,0 +1,78 @@
+name: Release
+
+# Changesets publishes pending canonical versions first. scripts/release.mjs
+# mirrors the confirmed kit under its legacy name, then uses registry snapshots
+# to move prereleases to `next` and ensure no beta/RC is left on `latest`.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run all release gates without publishing or changing dist-tags
+        required: true
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release:
+    name: Changesets release
+    # Dry runs may target a release-candidate branch. Real publication from a
+    # manual dispatch is restricted to main, just like the push trigger.
+    if: github.event_name == 'push' || inputs.dry_run || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare bundled Chromium
+        run: pnpm --filter v3-e2e-tests exec node --input-type=module -e "import chromium from '@sparticuz/chromium'; console.log(await chromium.executablePath())"
+
+      - name: Verify release artifacts and checks
+        run: pnpm verify:release
+
+      - name: Dry-run publish and prerelease retagging
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        run: pnpm release:dry-run
+        env:
+          NODE_AUTH_TOKEN: ""
+          NPM_TOKEN: ""
+
+      # A dry run must not enter the action at all: Changesets has no publish
+      # dry-run flag, and this branch also prevents version-PR or git-tag writes.
+      - name: Create release pull request or publish
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          publish: pnpm release:publish
+          title: "chore: version packages"
+          commit: "chore: version packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

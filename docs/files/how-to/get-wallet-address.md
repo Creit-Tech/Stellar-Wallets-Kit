@@ -1,11 +1,32 @@
-# Get Wallet Address
+# Get or fetch a wallet address
 
-To get the current active address you can do it with:
+`getAddress()` reads the address already stored on the kit instance. It does not
+ask the wallet for new access and throws when no wallet is connected:
 
-```typescript
-import { StellarWalletsKit } from "@creit-tech/stellar-wallets-kit/sdk";
+```ts
+import { StellarWalletsKit, parseError } from "@stellar-wallets-kit/kit";
 
-const {address} = await StellarWalletsKit.getAddress();
+try {
+  const { address } = await StellarWalletsKit.getAddress();
+  console.log(address);
+} catch (error) {
+  console.error(parseError(error));
+}
 ```
 
-Keep in mind that if no active address is available this method will throw an error.
+`fetchAddress()` calls the selected module's `getAddress()`, updates kit state,
+and returns the result. It can open a wallet/provider permission flow and can
+fail when access has not been granted:
+
+```ts
+import { StellarWalletsKit } from "@stellar-wallets-kit/kit";
+import { XBULL_V2_ID } from "@stellar-wallets-kit/modules/xbull-v2";
+
+StellarWalletsKit.setWallet(XBULL_V2_ID);
+const { address } = await StellarWalletsKit.fetchAddress();
+```
+
+Prefer `getAddress()` after the authentication modal has completed. Use
+`fetchAddress()` deliberately for wallet-level refresh/reconnection behavior,
+especially for extensions and hardware wallets where the operation can prompt
+or require a device path.

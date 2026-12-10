@@ -1,21 +1,38 @@
 # Kit events
 
-You can listen to updates from the kit, like for example if the user has disconnected from the kit, if it updated the
-address or picked another wallet. To do that, use the `on` method of the kit like this:
+Listen for address/network updates, wallet selection, and disconnects. Every
+registration returns an idempotent unsubscribe function; retain it and run it
+when the consumer is destroyed.
 
-```typescript
-import { StellarWalletsKit } from "@creit-tech/stellar-wallets-kit/sdk";
+```ts
+import { KitEventType, StellarWalletsKit } from "@stellar-wallets-kit/kit";
 
-const sub = StellarWalletsKit.on(KitEventType.STATE_UPDATED, event => {
-  console.log(`Address updated:`, event.payload.address);
+const unsubscribeState = StellarWalletsKit.on(KitEventType.STATE_UPDATED, (event) => {
+  console.log("Address updated:", event.payload.address);
 });
 
-// To unsubscribe from the updates, do this: `sub()`
+const unsubscribeSelection = StellarWalletsKit.on(KitEventType.WALLET_SELECTED, (event) => {
+  console.log("Selected wallet:", event.payload.id);
+});
+
+const unsubscribeDisconnect = StellarWalletsKit.on(KitEventType.DISCONNECT, () => {
+  console.log("Disconnected");
+});
+
+// Later:
+unsubscribeState();
+unsubscribeSelection();
+unsubscribeDisconnect();
 ```
 
-The available event types and expected payloads are:
+Framework hooks/components manage their own event subscriptions; a directly
+owned `Kit` uses the same `on()` API plus `subscribe(listener)` for full
+snapshots. Event subscriptions do not dispose the kit's wallet resources by
+themselves.
 
-```typescript
+## Event types and payloads
+
+```ts
 export enum KitEventType {
   STATE_UPDATED = "STATE_UPDATE",
   WALLET_SELECTED = "WALLET_SELECTED",
@@ -29,12 +46,12 @@ export type KitEventStateUpdated = {
     networkPassphrase: string;
   };
 };
+
 export type KitEventWalletSelected = {
   eventType: KitEventType.WALLET_SELECTED;
-  payload: {
-    id: string | undefined;
-  };
+  payload: { id: string | undefined };
 };
+
 export type KitEventDisconnected = {
   eventType: KitEventType.DISCONNECT;
   payload: Record<PropertyKey, never>;
@@ -42,3 +59,7 @@ export type KitEventDisconnected = {
 
 export type KitEvent = KitEventStateUpdated | KitEventWalletSelected | KitEventDisconnected;
 ```
+
+An instance's events reflect only that instance. Use unique storage namespaces
+for independently owned persistent kits and create fresh module objects for
+each one.

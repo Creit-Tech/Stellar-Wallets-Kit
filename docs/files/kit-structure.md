@@ -1,58 +1,66 @@
 # The kit's structure
 
-The library is separated into three different places: The SDK and its modules, the State of the library and the built-in
-Components.
+V3 separates headless state and wallet operations from the built-in UI:
 
-Almost everything is exported at the root level but wallet's modules are exported separately unless you import the
-default list which includes wallets that don't require extra configuration or dependencies.
+- **`@stellar-wallets-kit/core`** owns `Kit` instances, module
+  contracts, events, signing operations, snapshots, and storage adapters.
+- **`@stellar-wallets-kit/modules`** provides the built-in wallet
+  modules and module-list helpers.
+- **`@stellar-wallets-kit/kit`** provides the static
+  `StellarWalletsKit` facade, default instance, modal/button UI, themes, and
+  compatibility exports.
+- **React and Angular adapters** connect an existing instance or a configured
+  instance to framework state APIs.
 
-For example, you can import the kit and the default dark theme like this:
+## Static facade and themes
 
-```typescript
-import { StellarWalletsKit } from '@creit-tech/stellar-wallets-kit/sdk'
-import { SwkAppDarkTheme } from '@creit-tech/stellar-wallets-kit/types'
+Import the facade and shared UI values from the default package root:
+
+```ts
+import { StellarWalletsKit, SwkAppDarkTheme } from "@stellar-wallets-kit/kit";
 ```
 
-or just do it directly from the root level (which will import everything that is imported at the root level too unless
-your bundler clears them):
+The V2-compatible `/sdk`, `/types`, `/components`, and `/state` subpaths remain
+available during V3. Direct mutable `/state` signals are a compatibility API;
+new instance-based code should use snapshots and subscriptions.
 
-```typescript
-import { StellarWalletsKit, SwkAppDarkTheme } from '@creit-tech/stellar-wallets-kit'
-```
+## Wallet modules
 
-### Wallets modules
+Wallet implementations and `defaultModules()` are deliberately **not**
+exported from the default package root. Import only the modules you need:
 
-On the other hand, wallet modules are not exported at the root level so you will need to import them like this:
-
-```typescript
-import {StellarWalletsKit, SwkAppDarkTheme} from '@creit-tech/stellar-wallets-kit'
-import {AlbedoModule} from "@creit-tech/stellar-wallets-kit/modules/albedo";
-import {VarialModule} from "@creit-tech/stellar-wallets-kit/modules/freighter";
-import {LobstrModule} from "@creit-tech/stellar-wallets-kit/modules/lobstr";
-import {xBullModule} from "@creit-tech/stellar-wallets-kit/modules/xbull";
+```ts
+import { StellarWalletsKit, SwkAppDarkTheme } from "@stellar-wallets-kit/kit";
+import { AlbedoModule } from "@stellar-wallets-kit/kit/modules/albedo";
+import { VarialModule } from "@stellar-wallets-kit/kit/modules/varial";
+import { LobstrModule } from "@stellar-wallets-kit/kit/modules/lobstr";
+import { xBullModule } from "@stellar-wallets-kit/kit/modules/xbull";
 
 StellarWalletsKit.init({
   theme: SwkAppDarkTheme,
-  modules: [
-    new AlbedoModule(),
-    new VarialModule(),
-    new LobstrModule(),
-    new xBullModule(),
-  ],
+  modules: [new AlbedoModule(), new VarialModule(), new LobstrModule(), new xBullModule()],
 });
 ```
 
-> There are more wallets included in the default list but we didn't include them in this example to keep it short
+For the standard list of integrations that need no constructor configuration,
+import the helper from its canonical subpath:
 
-Or if you're ok with supporting all the default wallets, just import them like this but be aware that there might be
-more options that are not included in the default list like Wallet Connect, Ledger and others:
-
-```typescript
-import {StellarWalletsKit, SwkAppDarkTheme} from '@creit-tech/stellar-wallets-kit'
-import {defaultModules} from '@creit-tech/stellar-wallets-kit/modules/utils';
+```ts
+import { StellarWalletsKit, SwkAppDarkTheme } from "@stellar-wallets-kit/kit";
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
 
 StellarWalletsKit.init({
   theme: SwkAppDarkTheme,
   modules: defaultModules(),
 });
 ```
+
+The default list is not the complete wallet list. Ledger, Trezor, HOT Wallet,
+and WalletConnect have additional requirements; consult the
+[wallet matrix](/wallets/supported-wallets-v3). Importing a list helper also
+loads its dependency graph, so strict SSR consumers may prefer individual
+module imports or client-only setup.
+
+A standalone headless application can instead import modules directly from
+`@stellar-wallets-kit/modules/wallets/<name>` and the helpers from
+`.../wallets/utils`.

@@ -1,0 +1,388 @@
+{
+  "name": "@stellar-wallets-kit/kit",
+  "version": "3.0.0-beta.1",
+  "description": "A kit to handle all Stellar Wallets at once",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./components": {
+      "import": {
+        "types": "./dist/types/components/index.d.ts",
+        "default": "./dist/components/index.js"
+      },
+      "require": {
+        "types": "./dist/types/components/index.d.cts",
+        "default": "./dist/components/index.cjs"
+      }
+    },
+    "./state": {
+      "import": {
+        "types": "./dist/types/state/index.d.ts",
+        "default": "./dist/state/index.js"
+      },
+      "require": {
+        "types": "./dist/types/state/index.d.cts",
+        "default": "./dist/state/index.cjs"
+      }
+    },
+    "./types": {
+      "import": {
+        "types": "./dist/types/types/index.d.ts",
+        "default": "./dist/types/index.js"
+      },
+      "require": {
+        "types": "./dist/types/types/index.d.cts",
+        "default": "./dist/types/index.cjs"
+      }
+    },
+    "./sdk": {
+      "import": {
+        "types": "./dist/types/sdk/index.d.ts",
+        "default": "./dist/sdk/index.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/index.d.cts",
+        "default": "./dist/sdk/index.cjs"
+      }
+    },
+    "./modules/albedo": {
+      "import": {
+        "types": "./dist/types/sdk/modules/albedo.module.d.ts",
+        "default": "./dist/sdk/modules/albedo.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/albedo.module.d.cts",
+        "default": "./dist/sdk/modules/albedo.module.cjs"
+      }
+    },
+    "./modules/bitget": {
+      "import": {
+        "types": "./dist/types/sdk/modules/bitget.module.d.ts",
+        "default": "./dist/sdk/modules/bitget.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/bitget.module.d.cts",
+        "default": "./dist/sdk/modules/bitget.module.cjs"
+      }
+    },
+    "./modules/fordefi": {
+      "import": {
+        "types": "./dist/types/sdk/modules/fordefi.module.d.ts",
+        "default": "./dist/sdk/modules/fordefi.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/fordefi.module.d.cts",
+        "default": "./dist/sdk/modules/fordefi.module.cjs"
+      }
+    },
+    "./modules/freighter": {
+      "import": {
+        "types": "./dist/types/sdk/modules/varial.module.d.ts",
+        "default": "./dist/sdk/modules/varial.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/varial.module.d.cts",
+        "default": "./dist/sdk/modules/varial.module.cjs"
+      }
+    },
+    "./modules/varial": {
+      "import": {
+        "types": "./dist/types/sdk/modules/varial.module.d.ts",
+        "default": "./dist/sdk/modules/varial.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/varial.module.d.cts",
+        "default": "./dist/sdk/modules/varial.module.cjs"
+      }
+    },
+    "./modules/ghostsig": {
+      "import": {
+        "types": "./dist/types/sdk/modules/ghostsig.module.d.ts",
+        "default": "./dist/sdk/modules/ghostsig.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/ghostsig.module.d.cts",
+        "default": "./dist/sdk/modules/ghostsig.module.cjs"
+      }
+    },
+    "./modules/hana": {
+      "import": {
+        "types": "./dist/types/sdk/modules/hana.module.d.ts",
+        "default": "./dist/sdk/modules/hana.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/hana.module.d.cts",
+        "default": "./dist/sdk/modules/hana.module.cjs"
+      }
+    },
+    "./modules/hotwallet": {
+      "import": {
+        "types": "./dist/types/sdk/modules/hotwallet.module.d.ts",
+        "default": "./dist/sdk/modules/hotwallet.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/hotwallet.module.d.cts",
+        "default": "./dist/sdk/modules/hotwallet.module.cjs"
+      }
+    },
+    "./modules/klever": {
+      "import": {
+        "types": "./dist/types/sdk/modules/klever.module.d.ts",
+        "default": "./dist/sdk/modules/klever.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/klever.module.d.cts",
+        "default": "./dist/sdk/modules/klever.module.cjs"
+      }
+    },
+    "./modules/ledger": {
+      "import": {
+        "types": "./dist/types/sdk/modules/ledger.module.d.ts",
+        "default": "./dist/sdk/modules/ledger.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/ledger.module.d.cts",
+        "default": "./dist/sdk/modules/ledger.module.cjs"
+      }
+    },
+    "./modules/locker": {
+      "import": {
+        "types": "./dist/types/sdk/modules/locker.module.d.ts",
+        "default": "./dist/sdk/modules/locker.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/locker.module.d.cts",
+        "default": "./dist/sdk/modules/locker.module.cjs"
+      }
+    },
+    "./modules/lobstr": {
+      "import": {
+        "types": "./dist/types/sdk/modules/lobstr.module.d.ts",
+        "default": "./dist/sdk/modules/lobstr.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/lobstr.module.d.cts",
+        "default": "./dist/sdk/modules/lobstr.module.cjs"
+      }
+    },
+    "./modules/metamask": {
+      "import": {
+        "types": "./dist/types/sdk/modules/metamask.module.d.ts",
+        "default": "./dist/sdk/modules/metamask.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/metamask.module.d.cts",
+        "default": "./dist/sdk/modules/metamask.module.cjs"
+      }
+    },
+    "./modules/noir": {
+      "import": {
+        "types": "./dist/types/sdk/modules/noir.module.d.ts",
+        "default": "./dist/sdk/modules/noir.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/noir.module.d.cts",
+        "default": "./dist/sdk/modules/noir.module.cjs"
+      }
+    },
+    "./modules/onekey": {
+      "import": {
+        "types": "./dist/types/sdk/modules/onekey.module.d.ts",
+        "default": "./dist/sdk/modules/onekey.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/onekey.module.d.cts",
+        "default": "./dist/sdk/modules/onekey.module.cjs"
+      }
+    },
+    "./modules/rabet": {
+      "import": {
+        "types": "./dist/types/sdk/modules/rabet.module.d.ts",
+        "default": "./dist/sdk/modules/rabet.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/rabet.module.d.cts",
+        "default": "./dist/sdk/modules/rabet.module.cjs"
+      }
+    },
+    "./modules/scopuly": {
+      "import": {
+        "types": "./dist/types/sdk/modules/scopuly.module.d.ts",
+        "default": "./dist/sdk/modules/scopuly.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/scopuly.module.d.cts",
+        "default": "./dist/sdk/modules/scopuly.module.cjs"
+      }
+    },
+    "./modules/trezor": {
+      "import": {
+        "types": "./dist/types/sdk/modules/trezor.module.d.ts",
+        "default": "./dist/sdk/modules/trezor.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/trezor.module.d.cts",
+        "default": "./dist/sdk/modules/trezor.module.cjs"
+      }
+    },
+    "./modules/wallet-connect": {
+      "import": {
+        "types": "./dist/types/sdk/modules/wallet-connect.module.d.ts",
+        "default": "./dist/sdk/modules/wallet-connect.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/wallet-connect.module.d.cts",
+        "default": "./dist/sdk/modules/wallet-connect.module.cjs"
+      }
+    },
+    "./modules/xbull": {
+      "import": {
+        "types": "./dist/types/sdk/modules/xbull.module.d.ts",
+        "default": "./dist/sdk/modules/xbull.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/xbull.module.d.cts",
+        "default": "./dist/sdk/modules/xbull.module.cjs"
+      }
+    },
+    "./modules/xbull-v2": {
+      "import": {
+        "types": "./dist/types/sdk/modules/xbull-v2.module.d.ts",
+        "default": "./dist/sdk/modules/xbull-v2.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/xbull-v2.module.d.cts",
+        "default": "./dist/sdk/modules/xbull-v2.module.cjs"
+      }
+    },
+    "./modules/cactuslink": {
+      "import": {
+        "types": "./dist/types/sdk/modules/cactuslink.module.d.ts",
+        "default": "./dist/sdk/modules/cactuslink.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/cactuslink.module.d.cts",
+        "default": "./dist/sdk/modules/cactuslink.module.cjs"
+      }
+    },
+    "./modules/dcent": {
+      "import": {
+        "types": "./dist/types/sdk/modules/dcent.module.d.ts",
+        "default": "./dist/sdk/modules/dcent.module.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/dcent.module.d.cts",
+        "default": "./dist/sdk/modules/dcent.module.cjs"
+      }
+    },
+    "./modules/utils": {
+      "import": {
+        "types": "./dist/types/sdk/modules/utils.d.ts",
+        "default": "./dist/sdk/modules/utils.js"
+      },
+      "require": {
+        "types": "./dist/types/sdk/modules/utils.d.cts",
+        "default": "./dist/sdk/modules/utils.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack:check": "publint && attw --pack . --profile node16"
+  },
+  "wireit": {
+    "build": {
+      "command": "tsup && tsc -p tsconfig.build.json && node ../../scripts/sync-dcts.mjs",
+      "dependencies": [
+        "../core:build",
+        "../modules:build"
+      ],
+      "files": [
+        "index.ts",
+        "controllers.ts",
+        "components/**/*.ts",
+        "sdk/**/*.ts",
+        "state/**/*.ts",
+        "types/**/*.ts",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "tsup.config.ts",
+        "package.json",
+        "../../tsconfig.base.json",
+        "../../scripts/sync-dcts.mjs"
+      ],
+      "output": [
+        "dist/**"
+      ]
+    }
+  },
+  "keywords": [
+    "Stellar",
+    "Stellar Wallets",
+    "Wallet",
+    "Wallets",
+    "Albedo",
+    "xBull Wallet",
+    "Rabet",
+    "Freighter",
+    "Varial",
+    "Wallet Connect",
+    "Hana",
+    "Ledger",
+    "Trezor"
+  ],
+  "author": {
+    "name": "Creit Tech",
+    "url": "https://creit.tech"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Creit-Tech/Stellar-Wallets-Kit.git",
+    "directory": "packages/kit"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@stellar-wallets-kit/core": "workspace:*",
+    "@stellar-wallets-kit/modules": "workspace:*",
+    "@preact/signals": "2.9.0",
+    "@twind/core": "1.1.3",
+    "@twind/preset-autoprefix": "1.0.7",
+    "@twind/preset-tailwind": "1.1.4",
+    "htm": "3.1.1",
+    "preact": "^10.29.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "jsdom": "^26.0.0",
+    "publint": "^0.3.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@arethetypeswrong/cli": "^0.18.0"
+  }
+}

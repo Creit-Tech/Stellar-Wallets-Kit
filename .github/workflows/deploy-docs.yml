@@ -1,19 +1,46 @@
 name: Deploy Documentation
+
 on:
   workflow_dispatch:
-
+  # changesets/action publishes GitHub releases only after the publish command
+  # (including prerelease tag verification) has completed successfully.
   release:
     types:
       - published
 
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-documentation
+  cancel-in-progress: false
+
 jobs:
   build_and_deploy:
     name: Build and Deploy
+    # Changesets creates one GitHub release per canonical package. Only the
+    # kit release triggers docs, so a six-name publish cannot fan out into
+    # five identical S3 syncs and CloudFront invalidations.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, '@stellar-wallets-kit/kit@')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm docs:build
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -22,29 +49,14 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v2
-        with:
-          node-version: '22'
-
-      - name: Install dependencies
-        working-directory: ./docs
-        run: npm i -g pnpm && pnpm i
-
-      - name: Build
-        working-directory: ./docs
-        run: pnpm run build
-
       - name: Deploy static site to S3 bucket
         working-directory: ./docs
-        if: success()
         env:
           BUCKET_NAME: ${{ secrets.DOCS_S3_BUCKET }}
         run: aws s3 sync ./.vitepress/dist/ s3://$BUCKET_NAME --delete
 
       - name: Invalidate Cloudfront cache
         working-directory: ./docs
-        if: success()
         env:
           DISTRIBUTION_ID: ${{ secrets.MAINNET_DISTRIBUTION_ID }}
         run: aws cloudfront create-invalidation --distribution-id $DISTRIBUTION_ID --paths '/*'

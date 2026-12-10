@@ -23,3 +23,14 @@
 .read-the-docs {
   color: #888;
 }
+
+.config-note {
+  max-width: 36rem;
+  margin: 1.25rem auto 0;
+  color: #a1a1aa;
+  font-size: 0.9rem;
+}
+
+.config-note code {
+  color: #d8b4fe;
+}

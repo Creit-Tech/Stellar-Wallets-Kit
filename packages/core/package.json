@@ -1,0 +1,111 @@
+{
+  "name": "@stellar-wallets-kit/core",
+  "version": "3.0.0-beta.1",
+  "description": "Headless core of Stellar Wallets Kit: module contracts, instance state, storage and wallet operations",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./types": {
+      "import": {
+        "types": "./dist/types/types.d.ts",
+        "default": "./dist/types.js"
+      },
+      "require": {
+        "types": "./dist/types/types.d.cts",
+        "default": "./dist/types.cjs"
+      }
+    },
+    "./state": {
+      "import": {
+        "types": "./dist/types/state.d.ts",
+        "default": "./dist/state.js"
+      },
+      "require": {
+        "types": "./dist/types/state.d.cts",
+        "default": "./dist/state.cjs"
+      }
+    },
+    "./storage": {
+      "import": {
+        "types": "./dist/types/storage.d.ts",
+        "default": "./dist/storage.js"
+      },
+      "require": {
+        "types": "./dist/types/storage.d.cts",
+        "default": "./dist/storage.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack:check": "publint && attw --pack . --profile node16"
+  },
+  "wireit": {
+    "build": {
+      "command": "tsup && tsc -p tsconfig.build.json && node ../../scripts/sync-dcts.mjs",
+      "files": [
+        "src/**/*.ts",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "tsup.config.ts",
+        "package.json",
+        "../../tsconfig.base.json",
+        "../../scripts/sync-dcts.mjs"
+      ],
+      "output": [
+        "dist/**"
+      ]
+    }
+  },
+  "keywords": [
+    "Stellar",
+    "Stellar Wallets",
+    "Wallet",
+    "Wallets",
+    "SSR",
+    "Headless"
+  ],
+  "author": {
+    "name": "Creit Tech",
+    "url": "https://creit.tech"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Creit-Tech/Stellar-Wallets-Kit.git",
+    "directory": "packages/core"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "publint": "^0.3.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@arethetypeswrong/cli": "^0.18.0"
+  }
+}

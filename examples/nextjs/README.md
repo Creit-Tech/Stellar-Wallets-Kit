@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js + Stellar Wallets Kit
 
-## Getting Started
+A V3 React/Next.js consumer using `KitProvider`, hooks, and the shared modal/button UI against one scoped kit.
 
-First, run the development server:
+## Run from the repository root
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+pnpm install
+pnpm --dir nextjs dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. To use WalletConnect, create a project at https://cloud.walletconnect.com and copy `examples/nextjs/.env.example` to `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=your-project-id
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No real project ID is checked into the repository. WalletConnect is omitted when the variable is empty.
 
-## Learn More
+## Verify SSR and hydration
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+pnpm build
+pnpm --dir nextjs build
+pnpm --dir nextjs exec next start -p 3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The route is statically prerendered; the page does **not** use `{ ssr: false }` to bypass SSR. The root Playwright suite starts this production server and verifies static content, exactly one mounted kit, and modal open/Escape cleanup.

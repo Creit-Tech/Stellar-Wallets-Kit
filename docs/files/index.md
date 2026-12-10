@@ -4,95 +4,91 @@ layout: home
 
 hero:
   name: "Stellar Wallets Kit"
-  text: "All Stellar Wallets with just one library"
-  tagline: Forget about reading the wallets' documentation, just support all of them at once with this kit.
+  text: "All wallets through one library"
+  tagline: "Forget about reading the wallets' documentation, just support all of them at once with this kit."
   image:
     src: /auth-modal.png
-    alt: Auth modal
+    alt: Authentication modal
   actions:
     - theme: brand
       text: Get started
-      link: /#getting-started
+      link: /quick-start/default
     - theme: alt
       text: Documentation
       link: /installation
+    - theme: alt
+      text: Migrating from V2
+      link: /migration
 
 features:
-  - title: Framework Agnostic
+  - title: Framework agnostic
     details: No matter if you're using React, Angular, Vue or even vanilla! Our library works everywhere (default modules).
-  - title: Active Support
-    details: We are the same creators of xBull Wallet and other Stellar libraries, so we are constantly using and improving our own libraries.
-  - title: Custom Themes
-    details: Define the theme of the kit's components so it feels just like your website, users probably won't know you are using a library ;)
+  - title: Framework adapters
+    details: React and Angular adapters expose instance state through hooks and signals while reusing the shared wallet UI.
+  - title: Custom modules and themes
+    details: Add SEP-0043 wallet modules and customize the built-in components with CSS theme variables.
 ---
 
 ## Getting started
 
-You can use our library and interact with wallets in multiple ways, here is the shortest way but depending on the logic
-of you app you might need to do something different, check the documentation for more details.
-
-Here are the steps to install, start and sign a transaction with our kit:
-
-### Install the package
+Install the V3 default package from npm. Install Stellar SDK as well when your
+application builds transactions locally:
 
 ```shell
-npx jsr add @creit-tech/stellar-wallets-kit
+npm install @stellar-wallets-kit/kit
 ```
 
-### Start the kit
+The root entry intentionally contains the static facade, built-in UI, and shared
+types. Import the wallet-list helper from its module subpath so selecting wallet
+integrations remains an explicit choice:
 
-```typescript
-import { StellarWalletsKit } from "@creit-tech/stellar-wallets-kit/sdk";
-import { defaultModules } from '@creit-tech/stellar-wallets-kit/modules/utils';
+```ts
+import { StellarWalletsKit } from "@stellar-wallets-kit/kit";
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
 
-StellarWalletsKit.init({modules: defaultModules()});
+StellarWalletsKit.init({ modules: defaultModules() });
 ```
 
-### Create the authentication button
+Mount the connect/profile button and keep its unmount handle:
 
-```typescript
-const buttonWrapper = document.querySelector('#buttonWrapper');
-StellarWalletsKit.createButton(buttonWrapper);
+```ts
+const host = document.querySelector<HTMLElement>("#connect-button");
+if (!host) throw new Error("Missing #connect-button");
+
+const button = StellarWalletsKit.mountButton(host);
 ```
 
-### Sign a transaction
+After a user connects, sign transaction XDR with the selected wallet:
 
-```typescript
-const {address} = await StellarWalletsKit.getAddress();
+```ts
+import { Networks, parseError } from "@stellar-wallets-kit/kit";
 
-const {signedTxXdr} = await StellarWalletsKit.signTransaction(tx.toXdr(), {
-  networkPassphrase: Networks.PUBLIC,
-  address,
-});
-
-console.log("Signed Transaction:", signedTxXdr);
+try {
+  const { address } = await StellarWalletsKit.getAddress();
+  const { signedTxXdr } = await StellarWalletsKit.signTransaction(unsignedTxXdr, {
+    networkPassphrase: Networks.TESTNET,
+    address,
+  });
+  console.log("Signed transaction:", signedTxXdr);
+} catch (error) {
+  console.error(parseError(error));
+}
 ```
 
-And that's it! you just added support to all Stellar wallets and signed a transaction that is ready to go to the public
-network with just a few lines of code 🙌
+You can later remove the button created if you don't need it anymore
 
-You need something more complex? Maybe listening to updates from the kit or manually handling the connection yourself?
-Check
-the [documentation](/installation) for more details.
+```ts
+button.unmount();
+await StellarWalletsKit.instance.dispose();
+```
 
-## Compatible Wallets:
+See the [default quick start](/quick-start/default) for subscriptions, custom
+modules, and a complete cleanup outline, or browse the
+[vanilla Vite example](https://github.com/Creit-Tech/Stellar-Wallets-Kit/tree/v3/examples/vanilla-vite).
 
-- xBull Wallet (Both PWA and extension version)
-- Albedo
-- Varial (formerly Freighter)
-- Rabet (extension version)
-- WalletConnect
-- Lobstr
-- Hana
-- Hot Wallet
-- Klever Wallet
+## Compatible wallets
 
-## Who is using the kit?
-
-If you would like to see the kit in action, check these websites that are already using it:
-
-- https://lab.stellar.org/
-- https://swap.xbull.app/
-- https://mainnet.blend.capital/
-- https://app.fxdao.io/
-- https://app.sorobandomains.org/
+The kit includes browser extensions, popup wallets, WalletConnect, and hardware
+wallet modules. Configuration and signing support vary by integration; see the
+[supported wallet matrix](/wallets/supported-wallets-v3) rather than assuming
+that every module supports every operation.

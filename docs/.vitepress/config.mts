@@ -1,66 +1,68 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig } from "vitepress";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   srcDir: "files",
 
-  title: "Stellar Wallets Kit",
-  description: "A kit to handle all Stellar Wallets at once",
+  title: "Stellar Wallets Kit - V3",
+  description: "V3 documentation for Stellar Wallets Kit",
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      {text: 'Documentation', link: '/installation'}
+      { text: "V3 documentation", link: "/installation" },
+      { text: "V2 docs", link: "https://github.com/Creit-Tech/Stellar-Wallets-Kit/tree/maint/2.x" },
     ],
 
     sidebar: [
       {
-        text: 'Introduction',
+        text: "Introduction (V3)",
         items: [
-          {text: 'Installation', link: '/installation'},
-          {text: 'The structure', link: '/kit-structure'},
-        ]
+          { text: "Installation", link: "/installation" },
+          { text: "The structure", link: "/kit-structure" },
+          { text: "Migrating from V2", link: "/migration" },
+          { text: "Server-side rendering", link: "/ssr" },
+        ],
       },
       {
-        text: 'How to',
+        text: "Quick starts",
         items: [
-          {text: 'The easy way', link: '/how-to/the-easy-way'},
-          {text: 'Starting the kit', link: '/how-to/init'},
-          {text: 'Authenticate', link: '/how-to/authenticate'},
-          {text: 'Fetch the address', link: '/how-to/get-wallet-address'},
-          {text: 'Request a signature', link: '/how-to/sign-with-wallet'},
-          {text: 'Events listening', link: '/how-to/kit-events'},
-        ]
+          { text: "Default UI / vanilla", link: "/quick-start/default" },
+          { text: "Headless core", link: "/quick-start/core" },
+          { text: "React", link: "/quick-start/react" },
+          { text: "Angular", link: "/quick-start/angular" },
+        ],
       },
       {
-        text: 'Wallets',
+        text: "How to",
         items: [
-          {text: 'Supported wallets', link: '/wallets/supported-wallets'},
-          {text: 'Ledger Wallets', link: '/wallets/ledger'},
-          {text: 'Trezor Wallets', link: '/wallets/trezor'},
-          {text: 'Wallet Connect', link: '/wallets/wallet-connect'},
-          {text: 'Add your wallet', link: '/wallets/create-wallet-module'},
-        ]
+          { text: "The easy way", link: "/how-to/the-easy-way" },
+          { text: "Starting the kit", link: "/how-to/init" },
+          { text: "Authenticate", link: "/how-to/authenticate" },
+          { text: "Fetch the address", link: "/how-to/get-wallet-address" },
+          { text: "Request a signature", link: "/how-to/sign-with-wallet" },
+          { text: "Events listening", link: "/how-to/kit-events" },
+        ],
       },
       {
-        text: 'Theme',
+        text: "Wallets",
         items: [
-          {text: 'Default themes', link: '/theme/default-themes'},
-          {text: 'Custom styles', link: '/theme/custom-styles'},
-        ]
+          { text: "Wallet modules", link: "/wallets/supported-wallets" },
+          { text: "Supported wallet matrix", link: "/wallets/supported-wallets-v3" },
+          { text: "Ledger wallets", link: "/wallets/ledger" },
+          { text: "Trezor wallets", link: "/wallets/trezor" },
+          { text: "WalletConnect", link: "/wallets/wallet-connect" },
+          { text: "Add your wallet", link: "/wallets/create-wallet-module" },
+        ],
       },
-      // {
-      //   text: 'Examples',
-      //   items: [
-      //     {text: 'Create React App', link: '/examples/create-react-app'},
-      //     {text: 'React + Vite', link: '/examples/vite-react'},
-      //     {text: 'Preact + Vite', link: '/examples/vite-preact'},
-      //     {text: 'Angular with SSR', link: '/examples/angular-ssr'},
-      //   ]
-      // }
+      {
+        text: "Theme",
+        items: [
+          { text: "Default themes", link: "/theme/default-themes" },
+          { text: "Custom styles", link: "/theme/custom-styles" },
+        ],
+      },
     ],
 
-    socialLinks: [
-      {icon: 'github', link: 'https://github.com/Creit-Tech/Stellar-Wallets-Kit'}
-    ]
-  }
-})
+    socialLinks: [{ icon: "github", link: "https://github.com/Creit-Tech/Stellar-Wallets-Kit" }],
+  },
+});

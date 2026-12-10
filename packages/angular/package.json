@@ -1,0 +1,85 @@
+{
+  "name": "@stellar-wallets-kit/angular",
+  "version": "3.0.0-beta.1",
+  "description": "Angular adapter for Stellar Wallets Kit",
+  "type": "module",
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack:check": "publint ./dist && pnpm --dir ../core exec attw --pack ../angular/dist --profile esm-only"
+  },
+  "wireit": {
+    "build": {
+      "command": "ng-packagr -p ng-package.json && node ../../scripts/prepare-angular-package.mjs",
+      "dependencies": [
+        "../core:build",
+        "../kit:build"
+      ],
+      "files": [
+        "src/**/*.ts",
+        "ng-package.json",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "package.json",
+        "README.md",
+        "LICENSE",
+        "../../tsconfig.base.json",
+        "../../scripts/prepare-angular-package.mjs",
+        "../../scripts/public-packages.mjs"
+      ],
+      "output": [
+        "dist/**"
+      ]
+    }
+  },
+  "keywords": [
+    "Stellar",
+    "Stellar Wallets",
+    "Angular",
+    "Wallet"
+  ],
+  "author": {
+    "name": "Creit Tech",
+    "url": "https://creit.tech"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Creit-Tech/Stellar-Wallets-Kit.git",
+    "directory": "packages/angular"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "directory": "dist"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=22.0.0 <23.0.0",
+    "@angular/compiler": ">=22.0.0 <23.0.0",
+    "@angular/core": ">=22.0.0 <23.0.0",
+    "@stellar-wallets-kit/kit": "workspace:*",
+    "@stellar-wallets-kit/core": "workspace:*"
+  },
+  "dependencies": {
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/compiler": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/platform-browser-dynamic": "^22.0.0",
+    "@types/node": "^24.0.0",
+    "ng-packagr": "^22.0.0",
+    "publint": "^0.3.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.0",
+    "typescript": "~6.0.3",
+    "vitest": "^3.2.4",
+    "@stellar-wallets-kit/kit": "workspace:*",
+    "@stellar-wallets-kit/core": "workspace:*"
+  }
+}

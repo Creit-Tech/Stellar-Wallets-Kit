@@ -1,92 +1,108 @@
 # Stellar Wallets Kit
 
-A kit to handle all Stellar Wallets at once with a simple API and without caring about individual configurations for
-each one of them. This library cares only about the connection and interaction with the wallets, allowing developers
-handling the UI/UX in the way they want.
+A kit to handle Stellar wallets through one API - vanilla JavaScript,
+TypeScript, React, Angular, Preact, Vue, Svelte, or your own UI.
 
-## Getting started
+> **This branch hosts V3** (npm-first monorepo). V2 source and documentation
+> remain available on the [`maint/2.x`](https://github.com/Creit-Tech/Stellar-Wallets-Kit/tree/maint/2.x)
+> branch and V2 release tags. See the
+> [V2 → V3 migration guide](https://stellarwalletskit.dev/migration).
 
-You can use our library and interact with wallets in multiple ways, here is the shortest way but depending on the logic
-of you app you might need to do something different, check the documentation for more details.
+## Packages
 
-Here are the steps to install, start and sign a transaction with our kit:
+| Package                                              | Purpose                                                                 |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| [`@stellar-wallets-kit/kit`](./packages/kit)         | Built-in UI, lightweight static facade root, and V2-compatible subpaths |
+| [`@stellar-wallets-kit/core`](./packages/core)       | Headless instances, module contracts, state, and guarded storage        |
+| [`@stellar-wallets-kit/modules`](./packages/modules) | Built-in wallet integrations and module-list helpers                    |
+| [`@stellar-wallets-kit/react`](./packages/react)     | React provider, hooks, and components                                   |
+| [`@stellar-wallets-kit/angular`](./packages/angular) | Angular provider, service, signals, and components                      |
 
-### Install the package
+`@creit.tech/stellar-wallets-kit` remains available as a mirrored publication
+of the same kit artifact, with the same version and root/subpath imports. Use
+only one default-package name per application; importing both names loads two
+copies with separate default-kit state. The other legacy package names are not
+mirrored, so use the canonical names above when migrating them.
 
-```shell
-npx jsr add @creit-tech/stellar-wallets-kit
+## Default-package quick start
+
+```sh
+npm install @stellar-wallets-kit/kit
 ```
 
-### Start the kit
+```ts
+import { StellarWalletsKit, SwkAppDarkTheme } from "@stellar-wallets-kit/kit";
+import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
 
-```typescript
-import { StellarWalletsKit } from "@creit-tech/stellar-wallets-kit/sdk";
-import { defaultModules } from '@creit-tech/stellar-wallets-kit/modules/utils';
-
-StellarWalletsKit.init({modules: defaultModules()});
-```
-
-### Create the authentication button
-
-```typescript
-const buttonWrapper = document.querySelector('#buttonWrapper');
-StellarWalletsKit.createButton(buttonWrapper);
-```
-
-### Sign a transaction
-
-```typescript
-const {address} = await StellarWalletsKit.getAddress();
-
-const {signedTxXdr} = await StellarWalletsKit.signTransaction(tx.toXDR(), {
-  networkPassphrase: Networks.PUBLIC,
-  address,
+StellarWalletsKit.init({
+  modules: defaultModules(),
+  theme: SwkAppDarkTheme,
 });
 
-console.log("Signed Transaction:", signedTxXdr);
+const button = StellarWalletsKit.mountButton(container);
+const { address } = await StellarWalletsKit.authModal();
+
+// Final UI/owner teardown:
+button.unmount();
+await StellarWalletsKit.instance.dispose();
 ```
 
-And that's it! you just added support to all Stellar wallets and signed a transaction that is ready to go to the public
-network with just a few lines of code 🙌
+The package root deliberately does not export wallet modules or
+`defaultModules()`. Import individual integrations from `./modules/<wallet>` or
+the list helper from `./modules/utils`.
 
-You need something more complex? Maybe listening to updates from the kit or manually handling connection yourself? Check
-out the [documentation](https://stellarwalletskit.dev/) for more details.
+For independent headless kits, install core plus the module provider. New `Kit`
+instances default to memory-only sessions; set a unique `storageNamespace`
+when an instance needs browser persistence, especially in a multi-instance
+application.
 
-## Compatible Wallets:
+```sh
+npm install @stellar-wallets-kit/core @stellar-wallets-kit/modules
+```
 
-- xBull Wallet (Both PWA and extension version)
-- Albedo
-- Varial, formerly Freighter (extension and mobile)
-- Rabet (extension version)
-- WalletConnect
-- Lobstr
-- Hana
-- Hot Wallet
-- Klever Wallet
-- OneKey Wallet
-- Bitget Wallet
+See the [V3 documentation](https://stellarwalletskit.dev) for signing, custom
+modules, SSR constraints, complete cleanup, and framework quick starts.
 
-## Installation and usage
+## Examples
 
-Check how to install and use our library in our documentation at https://stellarwalletskit.dev
+- [`examples/vanilla-vite`](./examples/vanilla-vite) - framework-free TypeScript,
+  state, theming, signing errors, and teardown.
+- [`examples/vite-preact`](./examples/vite-preact) - Preact UI with optional
+  environment-configured WalletConnect.
+- `examples/vite-react`, `examples/nextjs`, and `examples/angular` - framework
+  adapter consumers.
+- [`examples/webpack`](./examples/webpack) - Webpack 5 production consumption
+  without Node.js browser polyfills.
 
-## Who is using the kit?
+## Development
 
-If you would like to see the kit in action, check these websites that are already using it:
+This repository is a pnpm workspace (Node ≥ 24, pnpm ≥ 10 - no Deno needed):
 
-- https://lab.stellar.org/
-- https://swap.xbull.app/
-- https://mainnet.blend.capital/
-- https://app.fxdao.io/
-- https://app.sorobandomains.org/
-- https://stellar.cables.finance/
+```sh
+pnpm install
+pnpm build           # build all packages
+pnpm test            # run all unit tests (Vitest)
+pnpm typecheck       # TypeScript across the workspace
+pnpm lint            # ESLint
+pnpm format          # Prettier
+pnpm docs:dev        # V3 documentation site
+pnpm examples:build  # build all example apps
+pnpm test:e2e        # browser SSR/hydration/modal checks
+pnpm pack:test       # packed-package runtime and declaration exports
+pnpm test:packed-examples  # install/build examples from packed artifacts
+pnpm size:check      # bundle and tarball budgets
+```
+
+See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for details.
+
+## Releases
+
+Releases are coordinated with [Changesets](https://github.com/changesets/changesets)
+with a fixed version line across the five canonical workspace packages. The
+release pipeline also mirrors the kit tarball as
+`@creit.tech/stellar-wallets-kit` at the same version. Prereleases publish under
+the `next` dist-tag.
 
 ## License
 
-![](https://img.shields.io/badge/License-MIT-lightgrey)
-
-Licensed under the MIT License, Copyright © 2023-present Creit Technologies LLP.
-
-Checkout the `LICENSE.md` file for more details.
-
-
+[MIT](./LICENSE)
