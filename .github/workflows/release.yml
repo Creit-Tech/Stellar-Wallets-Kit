@@ -2,7 +2,8 @@ name: Release
 
 # Changesets publishes pending canonical versions first. scripts/release.mjs
 # mirrors the confirmed kit under its legacy name, then uses registry snapshots
-# to move prereleases to `next` and ensure no beta/RC is left on `latest`.
+# to move prereleases to `next`, restore stable `latest` tags where possible, and
+# preserve npm's required `latest` on packages with prereleases only.
 on:
   push:
     branches:

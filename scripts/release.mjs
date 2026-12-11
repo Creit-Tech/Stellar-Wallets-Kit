@@ -89,6 +89,10 @@ function latestStableReplacement(before, after) {
     .at(-1);
 }
 
+function hasStableVersion(before, after) {
+  return [before, after].some((state) => state.versions.some((version) => !isPrereleaseVersion(version)));
+}
+
 /**
  * Return an ordered, deterministic tag repair plan for one newly published
  * prerelease. No mutable dist-tag is changed unless the exact prerelease is
@@ -102,15 +106,12 @@ export function planPrereleaseRetag({ name, version, prereleaseTag, before, afte
   if (after.tags.next !== version) actions.push({ type: "add", name, version, tag: "next" });
 
   // npm/Changesets can assign latest on a first prerelease or a registry with
-  // prereleases only. Restore the previous stable release; if none exists,
-  // remove latest rather than exposing a beta/RC to ordinary installations.
+  // prereleases only. Restore a stable release whenever one exists. npm
+  // requires every package to have latest, however, so a prerelease-only
+  // package must keep that tag until its first stable release is published.
   if (typeof after.tags.latest === "string" && isPrereleaseVersion(after.tags.latest)) {
     const replacement = latestStableReplacement(before, after);
-    actions.push(
-      replacement
-        ? { type: "add", name, version: replacement, tag: "latest" }
-        : { type: "remove", name, tag: "latest" },
-    );
+    if (replacement) actions.push({ type: "add", name, version: replacement, tag: "latest" });
   }
 
   // Version identifiers remain beta/rc, but prerelease consumers have one
@@ -129,6 +130,15 @@ export function planPrereleaseRetag({ name, version, prereleaseTag, before, afte
 
 async function applyRetagPlan(candidate, before, after, registry, logger) {
   const actions = planPrereleaseRetag({ ...candidate, before, after });
+  if (
+    typeof after.tags.latest === "string" &&
+    isPrereleaseVersion(after.tags.latest) &&
+    !hasStableVersion(before, after)
+  ) {
+    logger.log(
+      `No stable ${candidate.name} release exists; keeping npm's required latest tag on ${after.tags.latest}.`,
+    );
+  }
   for (const action of actions) {
     logger.log(
       action.type === "add"
@@ -143,8 +153,14 @@ async function applyRetagPlan(candidate, before, after, registry, logger) {
   if (verified.tags.next !== candidate.version) {
     throw new Error(`Verification failed: ${candidate.name} next does not point to ${candidate.version}.`);
   }
-  if (typeof verified.tags.latest === "string" && isPrereleaseVersion(verified.tags.latest)) {
-    throw new Error(`Verification failed: ${candidate.name} latest still points to a prerelease.`);
+  if (
+    typeof verified.tags.latest === "string" &&
+    isPrereleaseVersion(verified.tags.latest) &&
+    hasStableVersion(before, after)
+  ) {
+    throw new Error(
+      `Verification failed: ${candidate.name} latest points to a prerelease despite a stable version being available.`,
+    );
   }
   if (candidate.prereleaseTag && verified.tags[candidate.prereleaseTag] === candidate.version) {
     throw new Error(`Verification failed: ${candidate.name} ${candidate.prereleaseTag} tag was not removed.`);

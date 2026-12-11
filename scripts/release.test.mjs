@@ -55,19 +55,24 @@ describe("prerelease retag planning", () => {
     ]);
   });
 
-  it("removes an accidental first-prerelease latest when no stable version exists", () => {
+  it("preserves npm's required latest when only prerelease versions exist", () => {
     const actions = planPrereleaseRetag({
       name: betaPackage.name,
       version: betaPackage.version,
       prereleaseTag: "beta",
-      before: normalizeRegistryState(),
+      before: normalizeRegistryState({
+        "dist-tags": { latest: "0.0.0-stage" },
+        versions: ["0.0.0-stage"],
+      }),
       after: normalizeRegistryState({
         "dist-tags": { latest: "3.0.0-beta.2", beta: "3.0.0-beta.2" },
-        versions: ["3.0.0-beta.2"],
+        versions: ["0.0.0-stage", "3.0.0-beta.2"],
       }),
     });
-    assert.deepEqual(actions.at(-2), { type: "remove", name: betaPackage.name, tag: "latest" });
-    assert.deepEqual(actions.at(-1), { type: "remove", name: betaPackage.name, tag: "beta" });
+    assert.deepEqual(actions, [
+      { type: "add", name: betaPackage.name, version: "3.0.0-beta.2", tag: "next" },
+      { type: "remove", name: betaPackage.name, tag: "beta" },
+    ]);
   });
 });
 
@@ -123,6 +128,33 @@ describe("release dry-run and publish sequencing", () => {
         { type: "add", tag: "latest" },
         { type: "remove", tag: "beta" },
       ],
+    );
+  });
+
+  it("accepts a prerelease latest when no stable version can replace it", async () => {
+    const registry = fakeRegistry({
+      "dist-tags": { latest: "0.0.0-stage", beta: "0.0.0-stage" },
+      versions: ["0.0.0-stage"],
+    });
+    const result = await runRelease({
+      packages: [betaPackage],
+      logger: quietLogger,
+      registry,
+      runCommand: async () => {
+        registry.setState({
+          "dist-tags": { latest: "3.0.0-beta.2", beta: "3.0.0-beta.2" },
+          versions: ["0.0.0-stage", "3.0.0-beta.2"],
+        });
+        return { status: 0 };
+      },
+    });
+    assert.equal(result.retagged.length, 1);
+    assert.equal(registry.state.tags.next, "3.0.0-beta.2");
+    assert.equal(registry.state.tags.latest, "3.0.0-beta.2");
+    assert.equal(registry.state.tags.beta, undefined);
+    assert.equal(
+      registry.writes.some(({ tag }) => tag === "latest"),
+      false,
     );
   });
 

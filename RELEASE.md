@@ -38,8 +38,10 @@ README and LICENSE are copied into that generated package as build assets.
    retagged; terminal output is not used to infer publication success.
 5. Point `next` at each confirmed prerelease. If `latest` points at a
    prerelease, restore the previous stable version (or the highest available
-   stable version). Remove `latest` if no stable version exists. Remove a beta
-   or RC dist-tag only when it points at that newly published version.
+   stable version). When every published version is a prerelease, npm still
+   requires a `latest` tag, so preserve it until the first stable release rather
+   than attempting a deletion that npm rejects. Remove a beta or RC dist-tag
+   only when it points at that newly published version.
 6. Read the tags once more and fail if `next` or the `latest` protection is
    wrong.
 
@@ -98,10 +100,12 @@ instead of depending on npm's tarball-provenance support.
    npm view @stellar-wallets-kit/angular dist-tags --json
    ```
 
-   `next` must be the new prerelease. `latest` must be absent or point to a
-   stable release, never a beta/RC. On the first scoped release, the new
-   canonical packages have no stable `latest`; the legacy package must retain
-   its previously published stable `latest`.
+   `next` must be the new prerelease. When a package has any stable version,
+   `latest` must point to that stable release, never a beta/RC. While these new
+   canonical packages have prereleases only, npm's required `latest` can
+   temporarily point to the beta/RC; `@next` remains the documented prerelease
+   installation channel. The legacy package must retain its previously
+   published stable `latest`.
 
 To switch version identifiers from beta to RC, use:
 
@@ -177,8 +181,11 @@ output carefully before and after any emergency repair.
 - Never `npm unpublish`; publish a patch with a changeset instead.
 - To restore the installation default, use
   `npm dist-tag add <package>@<verified-stable-version> latest`. Do not point
-  `latest` at a prerelease. Use `npm dist-tag rm <package> latest` only when no
-  stable release exists and registry state has been inspected.
+  `latest` at a prerelease when a stable version exists. Do not try to remove
+  `latest` with `npm dist-tag rm`: npm rejects deletion even when every
+  published version is a prerelease. In that case only, leave `latest` on the
+  prerelease until the first stable release, and direct prerelease consumers
+  to `@next`.
 - Triage post-release issues by package (core, modules, kit, react, angular)
   and keep the adapter/core compatibility matrix updated.
 
