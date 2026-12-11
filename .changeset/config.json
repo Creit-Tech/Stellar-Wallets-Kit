@@ -6,11 +6,11 @@
   "updateInternalDependencies": "patch",
   "ignore": [
     "docs",
-    "vite-preact",
-    "vite-react",
-    "nextjs",
+    "vite-preact-example",
+    "vite-react-example",
+    "nextjs-example",
     "angular-example",
-    "vanilla-vite",
+    "vanilla-vite-example",
     "webpack-example",
     "v3-e2e-tests"
   ],
