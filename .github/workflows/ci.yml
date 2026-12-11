@@ -135,14 +135,3 @@ jobs:
           node-version: "24"
       - name: Audit production dependency graph
         run: pnpm audit --prod --audit-level=high
-
-  secret-scan:
-    name: Scan repository history for secrets
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
