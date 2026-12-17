@@ -402,8 +402,11 @@ export class WalletConnectModule implements ModuleInterface {
   async disconnect(): Promise<void> {
     await this.runChecks();
     const sessions: SessionTypes.Struct[] = await this.getSessions();
+    // The kit clears its own session state once this returns, so the sessions
+    // are ended without going through closeSession, which would disconnect the
+    // kit again and wait on this very call.
     for (const session of sessions) {
-      await this.closeSession(session.topic);
+      await this.endSession(session.topic);
     }
   }
 
@@ -418,7 +421,16 @@ export class WalletConnectModule implements ModuleInterface {
       throw new Error("WalletConnect is not running yet");
     }
 
+    // End the session first: when it is the last one, handleSessionDelete
+    // disconnects the kit, which must not find it still open.
+    await this.endSession(topic, reason);
     await this.handleSessionDelete(topic);
+  }
+
+  private async endSession(topic: string, reason?: string): Promise<void> {
+    if (!this.signClient) {
+      throw new Error("WalletConnect is not running yet");
+    }
 
     await this.signClient.disconnect({
       topic,

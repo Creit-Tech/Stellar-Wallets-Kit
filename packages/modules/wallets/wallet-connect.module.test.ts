@@ -1,3 +1,4 @@
+import { Kit, createMemoryStorage } from "@stellar-wallets-kit/core";
 import { WalletConnectModule } from "./wallet-connect.js";
 
 const vendor = vi.hoisted(() => ({
@@ -169,4 +170,49 @@ it("remote session deletion updates kit state without recursively disconnecting 
   expect(paths).toEqual([]);
   expect(context.disconnect).toHaveBeenCalledTimes(1);
   expect(client.disconnect).not.toHaveBeenCalled();
+});
+
+it("kit disconnect closes the last session instead of waiting on itself", async () => {
+  vi.stubGlobal("window", {});
+  const module = makeModule();
+  const kit = new Kit({ storage: createMemoryStorage(), modules: [module], selectedWalletId: "wallet_connect" });
+  await module.runChecks();
+  client.session.values = [{ topic: "topic-1" }] as any;
+  module["context"]!.setWcSessionPaths([{ publicKey: "GACCOUNT", topic: "topic-1" }]);
+
+  const outcome = Promise.race([
+    kit.disconnect().then(() => "done"),
+    new Promise((resolve) => setTimeout(() => resolve("hung"), 1000)),
+  ]);
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(await outcome).toBe("done");
+  expect(client.disconnect).toHaveBeenCalledWith(expect.objectContaining({ topic: "topic-1" }));
+  expect(module["context"]?.getWcSessionPaths() ?? []).toEqual([]);
+  kit.dispose?.();
+});
+
+it("closing the last session ends it once and disconnects the kit", async () => {
+  vi.stubGlobal("window", {});
+  const module = makeModule();
+  const kit = new Kit({ storage: createMemoryStorage(), modules: [module], selectedWalletId: "wallet_connect" });
+  await module.runChecks();
+  client.session.values = [{ topic: "topic-1" }] as any;
+  // A topic that is gone makes the real client reject a second disconnect.
+  client.disconnect.mockImplementation(async ({ topic }: { topic: string }) => {
+    if (!client.session.values.some((session: any) => session.topic === topic)) throw new Error("No matching key");
+    client.session.values = client.session.values.filter((session: any) => session.topic !== topic);
+  });
+  module["context"]!.setWcSessionPaths([{ publicKey: "GACCOUNT", topic: "topic-1" }]);
+
+  const outcome = Promise.race([
+    module.closeSession("topic-1").then(() => "done"),
+    new Promise((resolve) => setTimeout(() => resolve("hung"), 1000)),
+  ]);
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(await outcome).toBe("done");
+  expect(client.disconnect).toHaveBeenCalledTimes(1);
+  expect(module["context"]?.getWcSessionPaths() ?? []).toEqual([]);
+  await kit.dispose();
 });
