@@ -6,10 +6,16 @@ page, each in a popup.
 
 - **Connect Nido** opens the picker; choose one of the Nido accounts on this
   device.
-- **Sign and submit a 1-stroop transfer** builds a native XLM transfer from the
-  Nido account, simulates it, and sends it to `signTransaction`. Nido shows the
-  call, asks for your passkey, submits through its relayer and returns the
-  hash.
+- **Sign a 1-stroop transfer (dApp submits)** builds a native XLM transfer
+  from the Nido account, simulates it, and sends it to `signTransaction`. Nido
+  shows the call, asks for your passkey and hands back the transaction with
+  the account's authorization signed (`submit=false`, from nidohq/nido#483).
+  The example's own account signs the envelope and submits it. A Nido
+  deployment without sign-only mode submits it itself; the example then shows
+  that hash.
+- **Let Nido sign and submit it** sends the same transfer to
+  `signAndSubmitTransaction`: Nido submits through its relayer, pays the fee
+  and returns the hash.
 - **Sign an auth entry** takes the account's auth entry from the same
   simulation, builds its preimage (CAP-71's address-bound one for the
   `addressV2` credentials current testnet records) and sends it to
@@ -19,8 +25,10 @@ page, each in a popup.
   (`nido-webauthn-assertion`). The entry is not submitted.
 
 The transfer needs a funded Nido account. The example also creates a throwaway
-testnet account with Friendbot, used as the simulation source and the transfer
-recipient; it never signs anything.
+testnet account with Friendbot, kept in `sessionStorage`: the transaction's
+source, which signs and pays when the dApp submits, and the transfer
+recipient. Sign-only needs a Nido deployment with nidohq/nido#483, such as its
+preview: `VITE_NIDO_BASE=https://483.test.nido.fyi`.
 
 ## Run
 

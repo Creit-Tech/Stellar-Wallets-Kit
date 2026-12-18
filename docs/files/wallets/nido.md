@@ -41,22 +41,30 @@ export interface NidoModuleParams {
 ## Transactions
 
 Nido signs Soroban transactions only (one `InvokeHostFunction` operation). It
-refuses a classic transaction. For a dApp request, Nido submits the signed
-transaction through its relayer and returns the hash:
+refuses a classic transaction.
+
+`signTransaction` asks for sign-only (`submit=false`, from nidohq/nido#483):
+Nido signs the account's authorization and hands the transaction back
+unsubmitted. The account is a contract and never signs the envelope, so build
+the transaction with a G account your dApp controls as its source, then sign
+it with that account and submit it:
 
 ```ts
-// The kit types the SEP-43 shape; Nido adds `submitted` and `hash` when its relayer submitted.
-const result: { signedTxXdr: string; submitted?: true; hash?: string } = await StellarWalletsKit.signTransaction(
-  tx.toXdr(),
-  { address, networkPassphrase: Networks.TESTNET },
-);
+const result: { signedTxXdr: string; submitted?: true } = await StellarWalletsKit.signTransaction(tx.toXdr(), {
+  address,
+  networkPassphrase: Networks.TESTNET,
+});
 if (result.submitted) {
-  // Already on chain: do not broadcast again. `result.hash` is the transaction hash.
+  // A Nido deployment without sign-only submitted it anyway: `signedTxXdr` is the
+  // transaction hash. Do not broadcast it again.
+} else {
+  // Sign `result.signedTxXdr` with your source account, then submit it.
 }
 ```
 
-`signAndSubmitTransaction` goes through the same `/sign/` page and resolves with
-`{ status: "success", hash }`.
+`signAndSubmitTransaction` has Nido sign, submit through its relayer and pay
+the fee, so the dApp needs no funded account. It resolves once the transaction
+has landed, with `{ status: "success", hash }`.
 
 ## Auth entries
 
@@ -97,8 +105,8 @@ types.
 
 The sign ceremony is bound to one account. When the user picks **Use a
 different account** on the sign page, the module clears the cached address
-and rejects with an error whose `name` is `ACCOUNT_SWITCH_REQUESTED`. Reconnect,
-rebuild the request for the new account and sign again:
+and rejects with code -4, `ext` and `name` both `ACCOUNT_SWITCH_REQUESTED`.
+Reconnect, rebuild the request for the new account and sign again:
 
 ```ts
 import { ACCOUNT_SWITCH_REQUESTED } from "@stellar-wallets-kit/modules/wallets/nido";
@@ -112,6 +120,16 @@ try {
   }
 }
 ```
+
+## Errors, storage and disconnecting
+
+Failures reject with the kit's `{ code, message, ext? }` shape and SEP-43
+codes: -4 when the user cancels or closes the Nido window, -3 when Nido
+refuses the request (its reason is the message), -1 for anything else, such
+as a blocked popup. The module keeps the chosen address in the kit's storage
+once the kit attaches it. `disconnect()` and the kit's `detach()` close any
+Nido window still open, rejecting its request with -4. A result is accepted
+only from the popup the module opened, from Nido's origin.
 
 Allow popups for your origin. A C-address has no classic Horizon account, so
 read its balances over RPC.

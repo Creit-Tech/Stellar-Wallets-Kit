@@ -1,4 +1,11 @@
-import { type ModuleInterface, ModuleType, Networks } from "@stellar-wallets-kit/core";
+import {
+  type IKitError,
+  type ModuleContext,
+  type ModuleInterface,
+  ModuleType,
+  Networks,
+  type StorageLike,
+} from "@stellar-wallets-kit/core";
 
 /**
  * Nido: a passkey smart account (a Soroban C-address contract) hosted at
@@ -10,8 +17,10 @@ import { type ModuleInterface, ModuleType, Networks } from "@stellar-wallets-kit
  *   `signMessage` open `<c-address>.<base>/sign/`, where the passkey ceremony
  *   runs (the WebAuthn rpId is the account's own subdomain).
  *
- * The chosen C-address is cached in the dApp origin's `localStorage`; it is
- * an identifier, not a secret.
+ * The chosen C-address is cached in the kit's storage (`localStorage` when
+ * the module is used without a kit); it is an identifier, not a secret.
+ * Failures reject with the kit's `{ code, message, ext? }` shape and SEP-43
+ * codes: -1 internal, -3 invalid request, -4 rejected by the user.
  */
 
 export const NIDO_ID = "nido";
@@ -24,11 +33,18 @@ export const NIDO_ID = "nido";
  */
 export const ACCOUNT_SWITCH_REQUESTED = "ACCOUNT_SWITCH_REQUESTED";
 
-export class AccountSwitchRequestedError extends Error {
+/** Rejected by a sign method on "Use a different account": SEP-43 code -4, `ext` {@link ACCOUNT_SWITCH_REQUESTED}. */
+export class AccountSwitchRequestedError extends Error implements IKitError {
+  readonly code = -4;
+  readonly ext = ACCOUNT_SWITCH_REQUESTED;
   constructor() {
     super("Nido: the user wants to sign with a different account. Reconnect to pick one, then retry.");
     this.name = ACCOUNT_SWITCH_REQUESTED;
   }
+}
+
+function kitError(code: number, message: string): IKitError {
+  return { code, message: `Nido: ${message}` };
 }
 
 export interface NidoModuleParams {
@@ -158,11 +174,18 @@ export function nidoSignUrl(p: {
   networkPassphrase?: string;
   dappOrigin: string;
   returnUrl: string;
+  /**
+   * For a transaction, `false` asks Nido to hand back the signed XDR
+   * unsubmitted (`submit=false`). Left out, Nido also submits it through its
+   * relayer and hands back the hash.
+   */
+  submit?: boolean;
 }): string {
   const url = new URL("/sign/", nidoAccountOrigin(p.base, p.account));
   url.searchParams.set("kind", p.kind);
   url.searchParams.set(p.kind === "tx" ? "xdr" : p.kind, p.payload);
   if (p.networkPassphrase && p.kind !== "message") url.searchParams.set("network", p.networkPassphrase);
+  if (p.kind === "tx" && p.submit === false) url.searchParams.set("submit", "false");
   url.searchParams.set("dapp", p.dappOrigin);
   url.searchParams.set("return", p.returnUrl);
   return url.toString();
@@ -235,34 +258,37 @@ export function decodeNidoAuthEntry(signedAuthEntry: string): NidoAuthEntryEnvel
   throw new Error(`Nido: unknown auth entry envelope type ${String(envelope.type)}`);
 }
 
-function loadCachedAddress(): string | null {
-  const value = globalThis.localStorage?.getItem(ADDRESS_CACHE_KEY) ?? null;
-  return value && isNidoContractId(value) ? value : null;
-}
-
-function saveCachedAddress(address: string): void {
-  globalThis.localStorage?.setItem(ADDRESS_CACHE_KEY, address);
-}
-
-function clearCachedAddress(): void {
-  globalThis.localStorage?.removeItem(ADDRESS_CACHE_KEY);
-}
+/** Cancels one open Nido window, rejecting its request with `error`. */
+type CancelPopup = (error: IKitError) => void;
 
 /**
  * Opens `url` in a popup and resolves with the query string the Nido page
- * posts back. Only a message from `expectedOrigin` tagged `nido-wallet` is
- * accepted, so another window cannot forge a result.
+ * posts back. Only a message from that popup, from `expectedOrigin` and
+ * tagged `nido-wallet`, is accepted, so another window cannot forge a result.
+ * While it is open, its canceller sits in `pending`.
  */
-function openNidoPopup(url: string, expectedOrigin: string, timeoutMs: number): Promise<string> {
-  if (typeof window === "undefined") return Promise.reject(new Error("Nido needs a browser window."));
+function openNidoPopup(
+  url: string,
+  expectedOrigin: string,
+  timeoutMs: number,
+  pending: Set<CancelPopup>,
+): Promise<string> {
+  if (typeof window === "undefined") return Promise.reject(kitError(-3, "needs a browser window."));
   return new Promise((resolve, reject) => {
     const popup = window.open(url, "nido-wallet", "popup,width=460,height=720");
     if (!popup) {
-      reject(new Error("Nido: the popup was blocked. Allow popups for this site and retry."));
+      reject(kitError(-1, "the popup was blocked. Allow popups for this site and retry."));
       return;
     }
 
+    const cancel: CancelPopup = (error) => {
+      finish(() => reject(error));
+      popup.close();
+    };
+    pending.add(cancel);
+
     const finish = (outcome: () => void): void => {
+      pending.delete(cancel);
       window.removeEventListener("message", onMessage);
       clearInterval(closedPoll);
       clearTimeout(closedGrace);
@@ -271,7 +297,7 @@ function openNidoPopup(url: string, expectedOrigin: string, timeoutMs: number): 
     };
 
     const onMessage = (event: MessageEvent): void => {
-      if (event.origin !== expectedOrigin) return;
+      if (event.source !== popup || event.origin !== expectedOrigin) return;
       const data = event.data as { source?: unknown; search?: unknown } | null;
       if (data?.source !== MESSAGE_SOURCE) return;
       finish(() => resolve(typeof data.search === "string" ? data.search : ""));
@@ -284,12 +310,12 @@ function openNidoPopup(url: string, expectedOrigin: string, timeoutMs: number): 
       if (!popup.closed) return;
       clearInterval(closedPoll);
       closedGrace = setTimeout(
-        () => finish(() => reject(new Error("Nido: the wallet window was closed before it finished."))),
+        () => finish(() => reject(kitError(-4, "the wallet window was closed before it finished."))),
         CLOSED_GRACE_MS,
       );
     }, 500);
     const deadline = setTimeout(() => {
-      finish(() => reject(new Error("Nido: timed out waiting for the wallet.")));
+      finish(() => reject(kitError(-1, "timed out waiting for the wallet.")));
       popup.close();
     }, timeoutMs);
   });
@@ -305,6 +331,8 @@ export class NidoModule implements ModuleInterface {
   private readonly base: string;
   private readonly networkPassphrase: string;
   private readonly params: NidoModuleParams;
+  private context?: ModuleContext;
+  private readonly pending = new Set<CancelPopup>();
 
   constructor(params: NidoModuleParams) {
     if (!params?.base) throw new Error('NidoModule requires a `base`, for example "https://nido.fyi".');
@@ -312,6 +340,17 @@ export class NidoModule implements ModuleInterface {
     this.base = params.base;
     this.networkPassphrase = params.networkPassphrase ?? Networks.TESTNET;
     this.productUrl = nidoApexOrigin(params.base);
+  }
+
+  /** The kit hands over its storage here; the cached address lives there from then on. */
+  attach(context: ModuleContext): void {
+    this.context = context;
+  }
+
+  /** Unregistered from the kit: close any Nido window still open. */
+  detach(): void {
+    this.cancelPending();
+    this.context = undefined;
   }
 
   /** Nido is a hosted wallet: available wherever there is a browser window to open it from. */
@@ -335,10 +374,10 @@ export class NidoModule implements ModuleInterface {
    * throws when there is none.
    */
   async getAddress(params?: { path?: string; skipRequestAccess?: boolean }): Promise<{ address: string }> {
-    const cached = loadCachedAddress();
+    const cached = this.loadCachedAddress();
     if (params?.skipRequestAccess) {
       if (cached) return { address: cached };
-      throw new Error("Nido: no account connected yet.");
+      throw kitError(-3, "no account connected yet.");
     }
 
     const url = nidoConnectUrl({
@@ -347,45 +386,50 @@ export class NidoModule implements ModuleInterface {
       returnUrl: this.returnUrl(),
       previous: cached ?? undefined,
     });
-    const search = await openNidoPopup(url, nidoApexOrigin(this.base), this.timeoutMs());
+    const search = await openNidoPopup(url, nidoApexOrigin(this.base), this.timeoutMs(), this.pending);
     const result = parseNidoConnectReturn(search);
-    if (!result) throw new Error("Nido: the connect window returned no result.");
-    if (result.status === "cancelled") throw new Error("Nido: account selection was cancelled.");
-    if (result.status === "error") throw new Error(`Nido: ${result.error}`);
+    if (!result) throw kitError(-1, "the connect window returned no result.");
+    if (result.status === "cancelled") throw kitError(-4, "account selection was cancelled.");
+    if (result.status === "error") throw kitError(-3, result.error);
 
-    saveCachedAddress(result.address);
+    this.storage()?.setItem(ADDRESS_CACHE_KEY, result.address);
     return { address: result.address };
   }
 
   /**
-   * Opens `/sign/` for a Soroban transaction. For a dApp request the Nido
-   * page submits it through its relayer and hands back the transaction hash:
-   * the result then carries `submitted: true` and `hash`, and `signedTxXdr`
-   * holds that hash too. Do not broadcast it again. A wallet that hands back
-   * a signed XDR instead leaves submission to the dApp as usual.
+   * Opens `/sign/` with `submit=false`: Nido signs the smart account's
+   * authorization and hands back the transaction unsubmitted, as the kit's
+   * `signTransaction` asks. The account is a contract and never signs the
+   * envelope, so the transaction's source must be a G account the dApp
+   * controls, which signs, pays for and submits it as usual.
+   *
+   * A Nido deployment older than sign-only mode ignores `submit=false` and
+   * submits through its relayer: then `submitted` is `true` and `signedTxXdr`
+   * is the transaction hash, which must not be broadcast again.
    */
   async signTransaction(
     xdr: string,
     opts?: { networkPassphrase?: string; address?: string; path?: string },
-  ): Promise<{ signedTxXdr: string; signerAddress?: string; submitted?: true; hash?: string }> {
+  ): Promise<{ signedTxXdr: string; signerAddress?: string; submitted?: true }> {
     const account = await this.resolveAccount(opts?.address);
-    const result = await this.sign(account, "tx", xdr, opts?.networkPassphrase);
-    if (result.status === "submitted") {
-      return { signedTxXdr: result.result, signerAddress: account, submitted: true, hash: result.result };
-    }
-    return { signedTxXdr: result.result, signerAddress: account };
+    const result = await this.sign(account, "tx", xdr, opts?.networkPassphrase, false);
+    return result.status === "submitted"
+      ? { signedTxXdr: result.result, signerAddress: account, submitted: true }
+      : { signedTxXdr: result.result, signerAddress: account };
   }
 
-  /** Same `/sign/` round trip, for callers that expect the wallet to submit. */
+  /**
+   * Has Nido sign and submit the transaction through its relayer, which pays
+   * the fee, so the dApp needs no funded account. Resolves once the
+   * transaction has landed; `hash` is its hash.
+   */
   async signAndSubmitTransaction(
     xdr: string,
     opts?: { networkPassphrase?: string; address?: string },
-  ): Promise<{ status: "success" | "pending"; hash: string }> {
+  ): Promise<{ status: "success"; hash: string }> {
     const account = await this.resolveAccount(opts?.address);
     const result = await this.sign(account, "tx", xdr, opts?.networkPassphrase);
-    if (result.status !== "submitted") {
-      throw new Error("Nido: the wallet signed the transaction without submitting it; use signTransaction instead.");
-    }
+    if (result.status !== "submitted") throw kitError(-1, "the wallet signed the transaction but did not submit it.");
     return { status: "success", hash: result.result };
   }
 
@@ -411,8 +455,23 @@ export class NidoModule implements ModuleInterface {
     return { signedMessage: result.result, signerAddress: account };
   }
 
+  /** Forgets the cached address and closes any Nido window still open. */
   async disconnect(): Promise<void> {
-    clearCachedAddress();
+    this.cancelPending();
+    this.storage()?.removeItem(ADDRESS_CACHE_KEY);
+  }
+
+  private cancelPending(): void {
+    for (const cancel of [...this.pending]) cancel(kitError(-4, "the request was closed by the module."));
+  }
+
+  private storage(): StorageLike | undefined {
+    return this.context?.storage ?? globalThis.localStorage;
+  }
+
+  private loadCachedAddress(): string | null {
+    const value = this.storage()?.getItem(ADDRESS_CACHE_KEY) ?? null;
+    return value && isNidoContractId(value) ? value : null;
   }
 
   private dappOrigin(): string {
@@ -429,10 +488,10 @@ export class NidoModule implements ModuleInterface {
 
   private async resolveAccount(address?: string): Promise<string> {
     if (address) {
-      if (!isNidoContractId(address)) throw new Error(`Nido: not a contract address: ${address}`);
+      if (!isNidoContractId(address)) throw kitError(-3, `not a contract address: ${address}`);
       return address;
     }
-    return loadCachedAddress() ?? (await this.getAddress()).address;
+    return this.loadCachedAddress() ?? (await this.getAddress()).address;
   }
 
   private async sign(
@@ -440,6 +499,7 @@ export class NidoModule implements ModuleInterface {
     kind: NidoSignKind,
     payload: string,
     networkPassphrase?: string,
+    submit?: boolean,
   ): Promise<{ status: "signed" | "submitted"; result: string }> {
     const url = nidoSignUrl({
       base: this.base,
@@ -449,16 +509,17 @@ export class NidoModule implements ModuleInterface {
       networkPassphrase: networkPassphrase ?? this.networkPassphrase,
       dappOrigin: this.dappOrigin(),
       returnUrl: this.returnUrl(),
+      submit,
     });
-    const search = await openNidoPopup(url, nidoAccountOrigin(this.base, account), this.timeoutMs());
+    const search = await openNidoPopup(url, nidoAccountOrigin(this.base, account), this.timeoutMs(), this.pending);
     const result = parseNidoSignReturn(search);
-    if (!result) throw new Error("Nido: the sign window returned no result.");
-    if (result.status === "cancelled") throw new Error("Nido: signing was cancelled.");
+    if (!result) throw kitError(-1, "the sign window returned no result.");
+    if (result.status === "cancelled") throw kitError(-4, "signing was cancelled.");
     if (result.status === "switch-account") {
-      clearCachedAddress();
+      this.storage()?.removeItem(ADDRESS_CACHE_KEY);
       throw new AccountSwitchRequestedError();
     }
-    if (result.status === "error") throw new Error(`Nido: ${result.error}`);
+    if (result.status === "error") throw kitError(-3, result.error);
     return result;
   }
 }

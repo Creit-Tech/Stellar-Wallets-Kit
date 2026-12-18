@@ -34,6 +34,7 @@ StellarWalletsKit.setWallet(NIDO_ID);
 const server = new rpc.Server(RPC_URL);
 const connectButton = element<HTMLButtonElement>("#connect");
 const signTxButton = element<HTMLButtonElement>("#sign-tx");
+const nidoSubmitButton = element<HTMLButtonElement>("#nido-submit");
 const signAuthButton = element<HTMLButtonElement>("#sign-auth");
 const addressLabel = element<HTMLElement>("#address");
 const output = element<HTMLPreElement>("#output");
@@ -50,23 +51,24 @@ function show(...lines: string[]): void {
 }
 
 /**
- * A throwaway testnet account, funded by Friendbot: the source for simulation
- * and the recipient of the sample transfer. Nido's relayer pays for and
- * submits the real transaction, so this key never signs anything.
+ * The dApp's own throwaway testnet account, funded by Friendbot: the
+ * transaction's source, which signs the envelope and pays for it (a Nido
+ * account is a contract and only signs its authorization), and the recipient
+ * of the sample transfer. Never use a real key like this.
  */
-async function sampleCounterparty(): Promise<string> {
-  const cached = sessionStorage.getItem("nido-example:counterparty");
-  if (cached) return cached;
-  const publicKey = Keypair.random().publicKey();
-  const response = await fetch(`https://friendbot.stellar.org/?addr=${publicKey}`);
-  if (!response.ok) throw new Error(`Friendbot could not fund ${publicKey}: HTTP ${response.status}`);
-  sessionStorage.setItem("nido-example:counterparty", publicKey);
-  return publicKey;
+async function dappAccount(): Promise<Keypair> {
+  const cached = sessionStorage.getItem("nido-example:dapp-secret");
+  if (cached) return Keypair.fromSecret(cached);
+  const keypair = Keypair.random();
+  const response = await fetch(`https://friendbot.stellar.org/?addr=${keypair.publicKey()}`);
+  if (!response.ok) throw new Error(`Friendbot could not fund ${keypair.publicKey()}: HTTP ${response.status}`);
+  sessionStorage.setItem("nido-example:dapp-secret", keypair.secret());
+  return keypair;
 }
 
 /** A simulated XLM transfer of one stroop from the Nido account, which needs the account's authorization. */
 async function simulatedTransfer(from: string) {
-  const counterparty = await sampleCounterparty();
+  const counterparty = (await dappAccount()).publicKey();
   const source = await server.getAccount(counterparty);
   const tx = new TransactionBuilder(source, { fee: "1000000", networkPassphrase: PASSPHRASE })
     .addOperation(
@@ -98,31 +100,56 @@ async function connect(): Promise<void> {
   const { address } = await StellarWalletsKit.fetchAddress();
   account = address;
   addressLabel.textContent = address;
-  signTxButton.disabled = false;
-  signAuthButton.disabled = false;
   show(`Connected ${address}.`);
 }
 
-async function signTransaction(from: string): Promise<void> {
+async function assembledTransfer(from: string): Promise<string> {
   show("Simulating the transfer…");
   const { tx, simulation } = await simulatedTransfer(from);
-  const assembled = rpc.assembleTransaction(tx, simulation).build();
+  return rpc.assembleTransaction(tx, simulation).build().toXdr();
+}
 
+function explorer(hash: string): string {
+  return `https://stellar.expert/explorer/testnet/tx/${hash}`;
+}
+
+/** signTransaction: Nido signs the account's authorization; the dApp signs the envelope and submits. */
+async function signTransaction(from: string): Promise<void> {
+  const xdrToSign = await assembledTransfer(from);
   show("Approve the transfer in the Nido window…");
-  // The kit types the common SEP-43 shape; Nido adds `submitted` and `hash` when its relayer submitted.
-  const result: { signedTxXdr: string; submitted?: true; hash?: string } = await StellarWalletsKit.signTransaction(
-    assembled.toXdr(),
-    { address: from, networkPassphrase: PASSPHRASE },
-  );
+  // The kit types the SEP-43 shape; an older Nido that submits anyway adds `submitted`.
+  const result: { signedTxXdr: string; submitted?: true } = await StellarWalletsKit.signTransaction(xdrToSign, {
+    address: from,
+    networkPassphrase: PASSPHRASE,
+  });
   if (result.submitted) {
     show(
-      "Nido signed the transaction and submitted it through its relayer; do not broadcast it again.",
-      `hash: ${result.hash}`,
-      `https://stellar.expert/explorer/testnet/tx/${result.hash}`,
+      "This Nido deployment ignores sign-only and submitted the transaction itself; do not broadcast it again.",
+      `hash: ${result.signedTxXdr}`,
+      explorer(result.signedTxXdr),
     );
-  } else {
-    show("Nido returned a signed transaction for you to submit:", result.signedTxXdr);
+    return;
   }
+
+  show("Nido signed the account's authorization. Signing the envelope with the dApp account and submitting…");
+  const signed = TransactionBuilder.fromXdr(result.signedTxXdr, PASSPHRASE);
+  signed.sign(await dappAccount());
+  const sent = await server.sendTransaction(signed);
+  if (sent.status === "ERROR") throw new Error(`The network refused the transaction: ${sent.status}`);
+  const landed = await server.pollTransaction(sent.hash);
+  show(`Submitted by the dApp: ${landed.status}`, `hash: ${sent.hash}`, explorer(sent.hash));
+}
+
+/** signAndSubmitTransaction: Nido signs, submits through its relayer and pays the fee. */
+async function nidoSubmit(from: string): Promise<void> {
+  const xdrToSign = await assembledTransfer(from);
+  show("Approve the transfer in the Nido window…");
+  // The kit types `{ status }`; Nido adds the transaction's `hash`.
+  const result: { status: string; hash?: string } = await StellarWalletsKit.signAndSubmitTransaction(xdrToSign, {
+    address: from,
+    networkPassphrase: PASSPHRASE,
+  });
+  show(`Nido submitted the transaction: ${result.status}`, `hash: ${result.hash}`, explorer(result.hash ?? ""));
 }
 
 async function signAuthEntry(from: string): Promise<void> {
@@ -175,7 +202,8 @@ async function signAuthEntry(from: string): Promise<void> {
 }
 
 async function run(action: () => Promise<void>): Promise<void> {
-  for (const button of [connectButton, signTxButton, signAuthButton]) button.disabled = true;
+  const buttons = [connectButton, signTxButton, nidoSubmitButton, signAuthButton];
+  for (const button of buttons) button.disabled = true;
   try {
     await action();
   } catch (error) {
@@ -189,11 +217,11 @@ async function run(action: () => Promise<void>): Promise<void> {
     }
   } finally {
     connectButton.disabled = false;
-    signTxButton.disabled = !account;
-    signAuthButton.disabled = !account;
+    for (const button of buttons.slice(1)) button.disabled = !account;
   }
 }
 
 connectButton.addEventListener("click", () => void run(connect));
 signTxButton.addEventListener("click", () => void run(() => signTransaction(account!)));
+nidoSubmitButton.addEventListener("click", () => void run(() => nidoSubmit(account!)));
 signAuthButton.addEventListener("click", () => void run(() => signAuthEntry(account!)));

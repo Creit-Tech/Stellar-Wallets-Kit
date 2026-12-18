@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Networks } from "@stellar-wallets-kit/core";
+import { type ModuleContext, Networks, parseError } from "@stellar-wallets-kit/core";
 import {
   ACCOUNT_SWITCH_REQUESTED,
   AccountSwitchRequestedError,
@@ -57,9 +57,28 @@ async function nextPopup(win: FakeBrowser, count = 1): Promise<FakePopup> {
   return win.popups[count - 1];
 }
 
-/** Posts a result to the dApp window the way Nido's `postResultToOpener` does. */
-function reply(win: FakeBrowser, origin: string, search: string, source = "nido-wallet"): void {
-  win.dispatchEvent(new MessageEvent("message", { origin, data: { source, search } }));
+/**
+ * Posts a result to the dApp window the way Nido's `postResultToOpener` does:
+ * from the newest popup unless `from` says otherwise.
+ */
+function reply(
+  win: FakeBrowser,
+  origin: string,
+  search: string,
+  { tag = "nido-wallet", from = win.popups.at(-1) as unknown }: { tag?: string; from?: unknown } = {},
+): void {
+  win.dispatchEvent(Object.assign(new Event("message"), { origin, source: from, data: { source: tag, search } }));
+}
+
+/** A kit context with its own storage, as `Kit` passes to `attach`. */
+function kitContext(storage: Map<string, string>): ModuleContext {
+  return {
+    storage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => void storage.set(key, value),
+      removeItem: (key) => void storage.delete(key),
+    },
+  } as ModuleContext;
 }
 
 /** Encodes an envelope the way Nido's sign page does: base64url JSON, no padding. */
@@ -103,13 +122,15 @@ describe("connect", () => {
     expect(await again).toEqual({ address: OTHER_ACCOUNT });
   });
 
-  it("ignores results from another origin or without the nido-wallet tag", async () => {
+  it("ignores results from another window, another origin or without the nido-wallet tag", async () => {
     const { win } = installBrowser();
     const pending = new NidoModule({ base: "nido.example" }).getAddress();
     await nextPopup(win);
 
+    // Same origin and tag, but another window (say, a second Nido tab).
+    reply(win, APEX, `?nido_address=${OTHER_ACCOUNT}`, { from: {} });
     reply(win, "https://evil.example", `?nido_address=${OTHER_ACCOUNT}`);
-    reply(win, APEX, `?nido_address=${OTHER_ACCOUNT}`, "someone-else");
+    reply(win, APEX, `?nido_address=${OTHER_ACCOUNT}`, { tag: "someone-else" });
     reply(win, APEX, `?nido_address=${ACCOUNT}`);
     expect(await pending).toEqual({ address: ACCOUNT });
   });
@@ -121,25 +142,46 @@ describe("connect", () => {
 
     await module.disconnect();
     expect(storage.has("nido:wallet-kit:address")).toBe(false);
-    await expect(module.getAddress({ skipRequestAccess: true })).rejects.toThrow(/no account connected/);
+    await expect(module.getAddress({ skipRequestAccess: true })).rejects.toEqual({
+      code: -3,
+      message: "Nido: no account connected yet.",
+    });
   });
 
-  it("rejects a cancelled picker, a blocked popup and a closed window", async () => {
+  it("keeps the address in the kit's storage once attached", async () => {
+    const { win, storage: local } = installBrowser();
+    const kitStorage = new Map<string, string>();
+    const module = new NidoModule({ base: "nido.example" });
+    module.attach(kitContext(kitStorage));
+
+    const pending = module.getAddress();
+    await nextPopup(win);
+    reply(win, APEX, `?nido_address=${ACCOUNT}`);
+    await pending;
+    expect(kitStorage.get("nido:wallet-kit:address")).toEqual(ACCOUNT);
+    expect(local.size).toBe(0);
+
+    expect(await module.getAddress({ skipRequestAccess: true })).toEqual({ address: ACCOUNT });
+    await module.disconnect();
+    expect(kitStorage.size).toBe(0);
+  });
+
+  it("rejects with SEP-43 codes: a cancelled picker, a blocked popup and a closed window", async () => {
     const { win } = installBrowser();
     const module = new NidoModule({ base: "nido.example" });
 
     const cancelled = module.getAddress();
     await nextPopup(win);
     reply(win, APEX, "?nido_connect=cancelled");
-    await expect(cancelled).rejects.toThrow(/cancelled/);
+    await expect(cancelled).rejects.toEqual({ code: -4, message: "Nido: account selection was cancelled." });
 
     win.blockPopups = true;
-    await expect(module.getAddress()).rejects.toThrow(/popup was blocked/);
+    await expect(module.getAddress()).rejects.toMatchObject({ code: -1, message: expect.stringMatching(/blocked/) });
     win.blockPopups = false;
 
     vi.useFakeTimers();
     const closed = module.getAddress();
-    const assertion = expect(closed).rejects.toThrow(/closed before it finished/);
+    const assertion = expect(closed).rejects.toMatchObject({ code: -4, message: expect.stringMatching(/closed/) });
     await vi.advanceTimersByTimeAsync(0);
     win.popups[win.popups.length - 1].close();
     // The poll notices the close, then waits out the grace period for a late result.
@@ -149,7 +191,7 @@ describe("connect", () => {
 });
 
 describe("sign through /sign/", () => {
-  it("opens the account subdomain for a transaction and reports a relayer submission", async () => {
+  it("asks for sign-only (submit=false) on the account subdomain and returns the signed XDR", async () => {
     const { module, win } = connected();
 
     const pending = module.signTransaction("AAAA-tx-xdr", { networkPassphrase: Networks.TESTNET });
@@ -160,17 +202,18 @@ describe("sign through /sign/", () => {
       kind: "tx",
       xdr: "AAAA-tx-xdr",
       network: Networks.TESTNET,
+      submit: "false",
       dapp: DAPP,
       return: `${DAPP}/swap?pair=xlm`,
     });
 
     // The apex is not the account's origin: its result is ignored.
-    reply(win, APEX, "?nido_submitted=forged&kind=tx");
-    reply(win, ACCOUNT_ORIGIN, "?nido_submitted=abc123&kind=tx");
-    expect(await pending).toEqual({ signedTxXdr: "abc123", signerAddress: ACCOUNT, submitted: true, hash: "abc123" });
+    reply(win, APEX, "?nido_signed=FORGED&kind=tx");
+    reply(win, ACCOUNT_ORIGIN, "?nido_signed=SIGNED&kind=tx");
+    expect(await pending).toEqual({ signedTxXdr: "SIGNED", signerAddress: ACCOUNT });
   });
 
-  it("returns a signed XDR when the wallet leaves submission to the dApp", async () => {
+  it("flags a transaction an older Nido submitted anyway", async () => {
     const { module, win } = connected();
     const pending = module.signTransaction("AAAA", { address: OTHER_ACCOUNT });
     const popup = await nextPopup(win);
@@ -179,22 +222,23 @@ describe("sign through /sign/", () => {
     // With no passphrase from the caller the module asks for its configured network.
     expect(popup.url.searchParams.get("network")).toEqual(Networks.TESTNET);
 
-    reply(win, origin, "?nido_signed=SIGNED&kind=tx");
-    expect(await pending).toEqual({ signedTxXdr: "SIGNED", signerAddress: OTHER_ACCOUNT });
+    reply(win, origin, "?nido_submitted=abc123&kind=tx");
+    expect(await pending).toEqual({ signedTxXdr: "abc123", signerAddress: OTHER_ACCOUNT, submitted: true });
   });
 
-  it("implements signAndSubmitTransaction on the relayer path", async () => {
+  it("has Nido submit in signAndSubmitTransaction", async () => {
     const { module, win } = connected();
 
     const submitted = module.signAndSubmitTransaction("AAAA");
-    await nextPopup(win);
+    const popup = await nextPopup(win);
+    expect(popup.url.searchParams.has("submit")).toBe(false);
     reply(win, ACCOUNT_ORIGIN, "?nido_submitted=feed&kind=tx");
     expect(await submitted).toEqual({ status: "success", hash: "feed" });
 
     const signedOnly = module.signAndSubmitTransaction("AAAA");
     await nextPopup(win, 2);
     reply(win, ACCOUNT_ORIGIN, "?nido_signed=SIGNED&kind=tx");
-    await expect(signedOnly).rejects.toThrow(/without submitting/);
+    await expect(signedOnly).rejects.toMatchObject({ code: -1, message: expect.stringMatching(/did not submit/) });
   });
 
   it("signs an auth entry for a passkey-only account (nido-webauthn-assertion)", async () => {
@@ -259,8 +303,8 @@ describe("sign through /sign/", () => {
     await vi.advanceTimersByTimeAsync(0);
     win.popups[0].close();
     await vi.advanceTimersByTimeAsync(500);
-    reply(win, ACCOUNT_ORIGIN, "?nido_submitted=late&kind=tx");
-    expect(await pending).toMatchObject({ submitted: true, hash: "late" });
+    reply(win, ACCOUNT_ORIGIN, "?nido_signed=LATE&kind=tx");
+    expect(await pending).toMatchObject({ signedTxXdr: "LATE" });
   });
 
   it("clears the cached account and rejects with ACCOUNT_SWITCH_REQUESTED on switch-account", async () => {
@@ -271,8 +315,27 @@ describe("sign through /sign/", () => {
 
     const error = await pending.catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AccountSwitchRequestedError);
-    expect((error as Error).name).toEqual(ACCOUNT_SWITCH_REQUESTED);
+    expect(error).toMatchObject({ name: ACCOUNT_SWITCH_REQUESTED, code: -4, ext: ACCOUNT_SWITCH_REQUESTED });
+    expect(parseError(error)).toMatchObject({ code: -4, ext: ACCOUNT_SWITCH_REQUESTED });
     expect(storage.has("nido:wallet-kit:address")).toBe(false);
+  });
+
+  it("closes a pending Nido window on disconnect and on detach", async () => {
+    const { module, win } = connected();
+
+    const signing = module.signTransaction("AAAA");
+    const first = await nextPopup(win);
+    await module.disconnect();
+    await expect(signing).rejects.toEqual({ code: -4, message: "Nido: the request was closed by the module." });
+    expect(first.closed).toBe(true);
+
+    const connecting = module.getAddress();
+    const second = await nextPopup(win, 2);
+    module.detach();
+    await expect(connecting).rejects.toMatchObject({ code: -4 });
+    expect(second.closed).toBe(true);
+    // A late reply from the closed window changes nothing.
+    reply(win, APEX, `?nido_address=${ACCOUNT}`, { from: second });
   });
 
   it("surfaces cancellations and wallet errors", async () => {
@@ -281,12 +344,12 @@ describe("sign through /sign/", () => {
     const cancelled = module.signAuthEntry("PREIMAGE");
     await nextPopup(win);
     reply(win, ACCOUNT_ORIGIN, "?nido_sign=cancelled");
-    await expect(cancelled).rejects.toThrow(/signing was cancelled/);
+    await expect(cancelled).rejects.toEqual({ code: -4, message: "Nido: signing was cancelled." });
 
     const failed = module.signTransaction("AAAA");
     await nextPopup(win, 2);
     reply(win, ACCOUNT_ORIGIN, `?${new URLSearchParams({ nido_sign: "error", nido_error: "classic tx" })}`);
-    await expect(failed).rejects.toThrow("Nido: classic tx");
+    await expect(failed).rejects.toEqual({ code: -3, message: "Nido: classic tx" });
   });
 
   it("connects first when there is no cached account", async () => {
@@ -298,15 +361,15 @@ describe("sign through /sign/", () => {
     reply(win, APEX, `?nido_address=${ACCOUNT}`);
     const sign = await nextPopup(win, 2);
     expect(sign.url.origin).toEqual(ACCOUNT_ORIGIN);
-    reply(win, ACCOUNT_ORIGIN, "?nido_submitted=beef&kind=tx");
-    expect((await pending).hash).toEqual("beef");
+    reply(win, ACCOUNT_ORIGIN, "?nido_signed=BEEF&kind=tx");
+    expect((await pending).signedTxXdr).toEqual("BEEF");
   });
 
   it("refuses an address that is not a contract before opening anything", async () => {
     const { module, win } = connected();
     await expect(
       module.signTransaction("AAAA", { address: "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7" }),
-    ).rejects.toThrow(/not a contract address/);
+    ).rejects.toMatchObject({ code: -3, message: expect.stringMatching(/not a contract address/) });
     expect(win.popups).toHaveLength(0);
   });
 });
