@@ -13,6 +13,7 @@ import { LedgerModule } from "../wallets/ledger.js";
 import { LockerModule } from "../wallets/locker.js";
 import { LobstrModule } from "../wallets/lobstr.js";
 import { MetaMaskModule } from "../wallets/metamask.js";
+import { NidoModule } from "../wallets/nido.js";
 import { NoirModule } from "../wallets/noir.js";
 import { OneKeyModule } from "../wallets/onekey.js";
 import { RabetModule } from "../wallets/rabet.js";
@@ -37,6 +38,7 @@ const cases: Array<[string, () => ModuleInterface]> = [
   ["locker", () => new LockerModule()],
   ["lobstr", () => new LobstrModule()],
   ["metamask", () => new MetaMaskModule()],
+  ["nido", () => new NidoModule({ base: "https://nido.example" })],
   ["noir", () => new NoirModule()],
   ["onekey", () => new OneKeyModule()],
   ["rabet", () => new RabetModule()],
@@ -82,5 +84,5 @@ describe.each(cases)("%s shared module contract", (id, factory) => {
 });
 
 it("covers every built-in wallet implementation", () => {
-  expect(cases).toHaveLength(22);
+  expect(cases).toHaveLength(23);
 });

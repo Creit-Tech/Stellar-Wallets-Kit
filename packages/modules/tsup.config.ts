@@ -18,6 +18,7 @@ const wallets = [
   "locker",
   "lobstr",
   "metamask",
+  "nido",
   "noir",
   "onekey",
   "rabet",

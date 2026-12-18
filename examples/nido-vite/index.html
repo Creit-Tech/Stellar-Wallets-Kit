@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Stellar Wallets Kit V3 with a Nido passkey smart account" />
+    <title>Stellar Wallets Kit · Nido</title>
+  </head>
+  <body>
+    <main>
+      <h1>Nido through Stellar Wallets Kit</h1>
+      <p>
+        Connect a Nido smart account, then sign a testnet transfer and an auth entry. Each request opens Nido's
+        <code>/sign/</code> page in a popup, where you approve it with your passkey.
+      </p>
+      <p><button id="connect" type="button">Connect Nido</button> <span id="address">Not connected</span></p>
+      <p>
+        <button id="sign-tx" type="button" disabled>Sign and submit a 1-stroop transfer</button>
+        <button id="sign-auth" type="button" disabled>Sign an auth entry</button>
+      </p>
+      <pre id="output" aria-live="polite"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
