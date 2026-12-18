@@ -142,7 +142,8 @@ describe("connect", () => {
     const assertion = expect(closed).rejects.toThrow(/closed before it finished/);
     await vi.advanceTimersByTimeAsync(0);
     win.popups[win.popups.length - 1].close();
-    await vi.advanceTimersByTimeAsync(500);
+    // The poll notices the close, then waits out the grace period for a late result.
+    await vi.advanceTimersByTimeAsync(500 + 1000);
     await assertion;
   });
 });
@@ -248,6 +249,18 @@ describe("sign through /sign/", () => {
 
     reply(win, ACCOUNT_ORIGIN, "?nido_signed=ENVELOPE&kind=message");
     expect(await pending).toEqual({ signedMessage: "ENVELOPE", signerAddress: ACCOUNT });
+  });
+
+  it("keeps a result that arrives after the popup has already closed itself", async () => {
+    // Nido's page posts its result and closes at once; the closed poll can run before the message is delivered.
+    const { module, win } = connected();
+    vi.useFakeTimers();
+    const pending = module.signTransaction("AAAA");
+    await vi.advanceTimersByTimeAsync(0);
+    win.popups[0].close();
+    await vi.advanceTimersByTimeAsync(500);
+    reply(win, ACCOUNT_ORIGIN, "?nido_submitted=late&kind=tx");
+    expect(await pending).toMatchObject({ submitted: true, hash: "late" });
   });
 
   it("clears the cached account and rejects with ACCOUNT_SWITCH_REQUESTED on switch-account", async () => {

@@ -96,6 +96,10 @@ export type NidoSignKind = "tx" | "message" | "authEntry";
 const MESSAGE_SOURCE = "nido-wallet";
 const ADDRESS_CACHE_KEY = "nido:wallet-kit:address";
 const DEFAULT_POPUP_TIMEOUT_MS = 5 * 60 * 1000;
+// Nido's page posts its result and closes itself straight away, so the dApp
+// can see the window closed before the message event runs. Wait this long for
+// it before treating the close as the user abandoning the request.
+const CLOSED_GRACE_MS = 1000;
 // A C-address is 56 base32 characters starting with C. The strict alphabet
 // also keeps a forged address from smuggling anything into the hostname.
 const CONTRACT_ID = /^C[A-Z2-7]{55}$/;
@@ -261,6 +265,7 @@ function openNidoPopup(url: string, expectedOrigin: string, timeoutMs: number): 
     const finish = (outcome: () => void): void => {
       window.removeEventListener("message", onMessage);
       clearInterval(closedPoll);
+      clearTimeout(closedGrace);
       clearTimeout(deadline);
       outcome();
     };
@@ -274,8 +279,14 @@ function openNidoPopup(url: string, expectedOrigin: string, timeoutMs: number): 
     };
 
     window.addEventListener("message", onMessage);
+    let closedGrace: ReturnType<typeof setTimeout> | undefined;
     const closedPoll = setInterval(() => {
-      if (popup.closed) finish(() => reject(new Error("Nido: the wallet window was closed before it finished.")));
+      if (!popup.closed) return;
+      clearInterval(closedPoll);
+      closedGrace = setTimeout(
+        () => finish(() => reject(new Error("Nido: the wallet window was closed before it finished."))),
+        CLOSED_GRACE_MS,
+      );
     }, 500);
     const deadline = setTimeout(() => {
       finish(() => reject(new Error("Nido: timed out waiting for the wallet.")));
