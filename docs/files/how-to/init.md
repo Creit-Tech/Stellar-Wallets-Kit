@@ -28,8 +28,21 @@ export interface StellarWalletsKitInitParams {
     showInstallLabel?: boolean;
     hideUnsupportedWallets?: boolean;
   };
+
+  sep60?: {
+    enabled?: boolean; // default false
+    settleMs?: number; // default 500
+    extraRdnsMap?: Record<string, string>; // aliases: rdns -> registered module productId
+  };
 }
 ```
+
+SEP-60 provider discovery is disabled by default. Set `sep60.enabled` to discover
+announced SEP-43 wallets and add unclaimed providers as dynamic modules. See the
+[SEP-60 guide](/wallets/sep60) for late announcements, legacy precedence, custom
+`rdns` mappings, standalone usage, and security requirements. React
+`KitProvider` and Angular `provideStellarWalletsKit()` accept the same option
+through `KitConfigWithSep60`.
 
 Only `modules` is required. The facade operates on a shared default `Kit`; use
 `new Kit(config)` from core for independent ownership and storage options.

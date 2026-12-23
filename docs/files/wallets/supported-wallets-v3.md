@@ -34,7 +34,7 @@ The module-list helpers are available from
 | Rabet         | `rabet`          | Hot wallet      | Yes                | -                | Browser extension injection                                                                        |
 | Scopuly       | `scopuly`        | Hot wallet      | Yes                | -                | Supports account/network change notifications                                                      |
 | Trezor        | `TREZOR`         | Hardware wallet | -                  | -                | App manifest configuration and browser/device flow; vendor `Buffer` supplied lazily                |
-| Varial        | `varial`         | Hot wallet      | Yes                | Yes              | Formerly the Freighter integration                                                                 |
+| Varial        | `app.freighter`  | Hot wallet      | Yes                | Yes              | Formerly the Freighter integration; canonical SEP-60 ID (previously `varial`)                      |
 | WalletConnect | `wallet_connect` | Bridge wallet   | -                  | -                | Your own WalletConnect project ID and app metadata                                                 |
 | xBull         | `xbull`          | Hot wallet      | Yes                | -                | Original xBull connector                                                                           |
 | xBull V2      | `xBull_v2`       | Hot wallet      | Yes                | Yes              | Popup-based; allow popups and configure an approved origin if needed                               |
@@ -63,6 +63,15 @@ signing errors.
 - **Deprecated alias:** `./modules/freighter` resolves to Varial
   (`FreighterModule` extends `VarialModule`) and remains only as a V2
   compatibility alias. New code should import `./modules/varial`.
+
+## SEP-60 announced wallets
+
+The matrix lists built-in modules, not every wallet that can announce itself.
+With `sep60: { enabled: true }` on the static facade, an unclaimed SEP-60
+announcement becomes a dynamic module even when the wallet has no entry here.
+Registered legacy modules keep precedence for matching or aliased `rdns`
+identities. See the
+[SEP-60 discovery guide](/wallets/sep60) for configuration and mappings.
 
 ## Custom modules
 

@@ -16,11 +16,12 @@ provider-owned instance from sharing persistent state with another kit:
 import { KitConnectButton, KitProvider, useAddress, useKitActions, useKitModals } from "@stellar-wallets-kit/react";
 import { parseError, SwkAppDarkTheme } from "@stellar-wallets-kit/kit";
 import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
-import type { KitConfig } from "@stellar-wallets-kit/core";
+import type { KitConfigWithSep60 } from "@stellar-wallets-kit/kit/types";
 
-const config: KitConfig = {
+const config: KitConfigWithSep60 = {
   modules: defaultModules(),
   storageNamespace: "my-react-app:wallet:",
+  sep60: { enabled: true }, // Optional; discovery is off unless enabled.
 };
 
 function WalletPanel() {
@@ -65,6 +66,11 @@ Pass `theme` to the provider when using `config` or a custom `kit`; it themes th
 button and modals mounted by that exact kit. `StellarWalletsKit.setTheme()` only
 updates the shared default kit used by a provider without `config` or `kit`.
 
+The optional `sep60` block enables announced-provider discovery for this exact
+kit. `useSupportedWallets()` and mounted modals use the shared coordinator, so
+late announcements update hooks and the open picker. See the
+[React SEP-60 section](/wallets/sep60#react-and-angular) for existing instances.
+
 Not every module supports every signing method. Handle the same rejections for
 `signMessage`, `signAuthEntry`, and optional `signAndSubmitTransaction`.
 
@@ -89,7 +95,7 @@ modules implement `ModuleInterface` from core and are instantiated fresh for
 the kit:
 
 ```ts
-const configWithCustomModule: KitConfig = {
+const configWithCustomModule: KitConfigWithSep60 = {
   modules: [
     ...defaultModules(),
     new MyWalletModule(), // Your ModuleInterface implementation
@@ -118,12 +124,15 @@ it:
 
 ```ts
 import { Kit } from "@stellar-wallets-kit/core";
+import { configureSep60 } from "@stellar-wallets-kit/kit/sdk";
 
-const ownedKit = new Kit(config);
+const { sep60, ...coreConfig } = config;
+const ownedKit = new Kit(coreConfig);
+configureSep60(ownedKit, sep60);
 // <KitProvider kit={ownedKit}>...</KitProvider>
 
 // At final application teardown (not an ordinary component rerender):
-await ownedKit.dispose();
+await ownedKit.dispose(); // Also makes its SEP-60 discovery inert.
 ```
 
 Unsubscribe any direct `kit.on()`/`kit.subscribe()` calls as well. See the

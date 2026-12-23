@@ -14,7 +14,7 @@ import {
   type Unsubscribe,
 } from "@stellar-wallets-kit/core";
 import type { KitModalHandle, KitMountHandle } from "@stellar-wallets-kit/kit/sdk";
-import { getKitUi } from "@stellar-wallets-kit/kit/sdk";
+import { getKitUi, refreshSupportedWallets } from "@stellar-wallets-kit/kit/sdk";
 import type { SwkButtonProps } from "@stellar-wallets-kit/kit/components";
 import { getDefaultKit } from "@stellar-wallets-kit/kit/state";
 import { STELLAR_WALLETS_KIT } from "./token.js";
@@ -55,7 +55,7 @@ export class KitService {
   }
 
   refreshSupportedWallets(): Promise<ISupportedWallet[]> {
-    return this.kit.refreshSupportedWallets();
+    return refreshSupportedWallets(this.kit);
   }
 
   get selectedModule(): ModuleInterface {

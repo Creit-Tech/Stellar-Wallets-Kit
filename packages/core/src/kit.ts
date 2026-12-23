@@ -87,6 +87,7 @@ export class Kit {
 
   private disposed = false;
   private disposePromise: Promise<void> | undefined;
+  private disposalListeners = new Set<() => void>();
   private moduleChangeUnsubscribes = new Map<ModuleInterface, Unsubscribe>();
 
   private assertActive(): void {
@@ -146,6 +147,34 @@ export class Kit {
     this.store.set({ modules: [...modules] });
   }
 
+  /**
+   * Adds modules without replacing or reattaching the modules already owned by
+   * this kit. Product IDs must be unique because selection and picker entries
+   * use them as their stable identity.
+   */
+  registerModules(modules: ModuleInterface[]): void {
+    this.assertActive();
+    if (modules.length === 0) return;
+    if (new Set(modules).size !== modules.length) {
+      throw new Error("The same module instance cannot be registered more than once on a kit.");
+    }
+
+    const current = [...this.store.getSnapshot().modules];
+    const currentInstances = new Set(current);
+    const productIds = new Set(current.map((module) => module.productId));
+    for (const module of modules) {
+      if (currentInstances.has(module)) {
+        throw new Error("The same module instance cannot be registered more than once on a kit.");
+      }
+      if (productIds.has(module.productId)) {
+        throw new Error(`A module with product id "${module.productId}" is already registered on this kit.`);
+      }
+      productIds.add(module.productId);
+    }
+
+    this.setModules([...current, ...modules]);
+  }
+
   private handleModuleChange(module: ModuleInterface, event: IOnChangeEvent): void {
     if (this.disposed) return;
     const snapshot = this.store.getSnapshot();
@@ -188,6 +217,14 @@ export class Kit {
   dispose(): Promise<void> {
     if (this.disposePromise) return this.disposePromise;
     this.disposed = true;
+    for (const listener of [...this.disposalListeners]) {
+      try {
+        listener();
+      } catch (error) {
+        console.error("Error while running a kit disposal listener", error);
+      }
+    }
+    this.disposalListeners.clear();
     this.disposePromise = (async (): Promise<void> => {
       try {
         await this.disconnect();
@@ -245,6 +282,18 @@ export class Kit {
   subscribe(listener: StateChangeListener): Unsubscribe {
     this.assertActive();
     return this.store.subscribe(listener);
+  }
+
+  /**
+   * Runs once when final disposal starts. This gives optional integrations a
+   * deterministic lifecycle boundary without polling kit state.
+   */
+  onDispose(listener: () => void): Unsubscribe {
+    this.assertActive();
+    this.disposalListeners.add(listener);
+    return () => {
+      this.disposalListeners.delete(listener);
+    };
   }
 
   /** The network passphrase selected on this instance. */

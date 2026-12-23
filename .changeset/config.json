@@ -18,6 +18,7 @@
     [
       "@stellar-wallets-kit/core",
       "@stellar-wallets-kit/modules",
+      "@stellar-wallets-kit/sep60",
       "@stellar-wallets-kit/kit",
       "@stellar-wallets-kit/react",
       "@stellar-wallets-kit/angular"

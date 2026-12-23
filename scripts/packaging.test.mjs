@@ -10,9 +10,9 @@ function readJson(path) {
 }
 
 describe("public packaging configuration", () => {
-  it("requires publint and ATTW checks for all five canonical packages", () => {
+  it("requires publint and ATTW checks for all six canonical packages", () => {
     const packages = readPublicPackages();
-    assert.equal(packages.length, 5);
+    assert.equal(packages.length, 6);
     for (const pkg of packages) {
       const check = pkg.manifest.scripts?.["pack:check"];
       assert.equal(typeof check, "string", `${pkg.name} must define pack:check`);
@@ -26,7 +26,8 @@ describe("public packaging configuration", () => {
     const expectedDependencies = {
       core: [],
       modules: ["../core:build"],
-      kit: ["../core:build", "../modules:build"],
+      sep60: ["../core:build"],
+      kit: ["../core:build", "../modules:build", "../sep60:build"],
       react: ["../core:build", "../kit:build"],
       angular: ["../core:build", "../kit:build"],
     };

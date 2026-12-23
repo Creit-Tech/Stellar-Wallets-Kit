@@ -7,6 +7,6 @@
     "outDir": "dist/types",
     "rootDir": "."
   },
-  "include": ["index.ts", "wallets/**/*.ts", "utils/**/*.ts"],
+  "include": ["index.ts", "sep60.ts", "wallets/**/*.ts", "utils/**/*.ts"],
   "exclude": ["**/*.test.ts", "test", "dist", "node_modules"]
 }

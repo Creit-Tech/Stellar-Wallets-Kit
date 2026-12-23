@@ -7,14 +7,18 @@ import { Avatar, AvatarSize } from "../shared/avatar.js";
 import { tw } from "../twind.js";
 import { connectWallet, findPlatformWrapper, sortSupportedWallets } from "../../controllers.js";
 import { useKitUi } from "../session-context.js";
+import { isSep60ClaimedLegacy } from "../../sdk/sep60.js";
 
 export function AuthOptionsPage(): VNode {
   const ui = useKitUi();
   const { allowedWallets, activeModules, hideUnsupportedWallets, modalTitle } = ui.signals;
   const sortedWallets = useComputed(() => {
-    const visible = hideUnsupportedWallets.value
-      ? allowedWallets.value.filter((wallet) => wallet.isAvailable)
-      : allowedWallets.value;
+    const visible = allowedWallets.value.filter((wallet) => {
+      // An announced wallet must never retain an install/open affordance just
+      // because strict legacy precedence kept an unavailable legacy transport.
+      if (!wallet.isAvailable && isSep60ClaimedLegacy(ui.kit, wallet.id)) return false;
+      return hideUnsupportedWallets.value ? wallet.isAvailable : true;
+    });
     return sortSupportedWallets(visible, ui.kit.getUsedWalletsIds());
   });
   const wallets = sortedWallets.value;

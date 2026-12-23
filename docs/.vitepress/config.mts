@@ -51,6 +51,7 @@ export default defineConfig({
           { text: "Ledger wallets", link: "/wallets/ledger" },
           { text: "Trezor wallets", link: "/wallets/trezor" },
           { text: "WalletConnect", link: "/wallets/wallet-connect" },
+          { text: "SEP-60 discovery", link: "/wallets/sep60" },
           { text: "Add your wallet", link: "/wallets/create-wallet-module" },
         ],
       },

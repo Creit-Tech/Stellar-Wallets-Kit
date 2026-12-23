@@ -47,6 +47,8 @@ const WALLETS = [
 
 const MODULES_ENTRIES = [
   "@stellar-wallets-kit/modules",
+  "@stellar-wallets-kit/modules/sep60",
+  "@stellar-wallets-kit/sep60",
   ...WALLETS.map((w) => `@stellar-wallets-kit/modules/wallets/${w}`),
   "@stellar-wallets-kit/modules/wallets/utils",
   "@stellar-wallets-kit/modules/wallets/trezor-transform",
@@ -96,6 +98,18 @@ it("module entries import cleanly in Node without browser globals", async () => 
     } else {
       await expect(importInNodeWithoutBrowserGlobals(entry)).resolves.toBeUndefined();
     }
+  }
+});
+
+it("enabled SEP-60 initialization and refresh fall back to core during SSR", async () => {
+  const { StellarWalletsKit } = await import("../sdk/kit.js");
+  const { resetDefaultKit } = await import("../state/default-instance.js");
+  resetDefaultKit();
+  try {
+    StellarWalletsKit.init({ modules: [], sep60: { enabled: true } });
+    await expect(StellarWalletsKit.refreshSupportedWallets()).resolves.toEqual([]);
+  } finally {
+    resetDefaultKit();
   }
 });
 

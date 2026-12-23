@@ -24,11 +24,15 @@ async function settles<T>(
   }
 }
 
-/** Runs the shared lifecycle contract against a fresh built-in module. */
-export async function expectSharedModuleContract(module: ModuleInterface): Promise<void> {
+/** Runs the shared lifecycle contract against a fresh built-in or announced-provider module. */
+export async function expectSharedModuleContract(
+  module: ModuleInterface,
+  options: { allowEmptyProductUrl?: boolean } = {},
+): Promise<void> {
   expect(module.productId).toBeTruthy();
   expect(module.productName).toBeTruthy();
-  expect(module.productUrl).toMatch(/^https?:\/\//);
+  if (options.allowEmptyProductUrl) expect(module.productUrl).toEqual("");
+  else expect(module.productUrl).toMatch(/^https?:\/\//);
   expect(module.productIcon).toBeTruthy();
   for (const method of ["isAvailable", "getAddress", "signTransaction", "signAuthEntry", "signMessage", "getNetwork"]) {
     expect(typeof module[method as keyof ModuleInterface], method).toEqual("function");

@@ -30,4 +30,18 @@ signing methods, and cleanup.
 The `wallets/freighter` path is a deprecated alias of `wallets/varial`; new code
 should use `VarialModule` and `wallets/varial`.
 
+## SEP-60 canonical identities and aliases
+
+Modules with a documented SEP-60 identity use it directly as their `productId`.
+For example, `VARIAL_ID` is `app.freighter` (formerly `varial`), allowing a
+registered Varial module to claim that announcement without a mapping. The
+`wallets/varial` import path is unchanged; persisted selections containing the
+old ID require reselection.
+
+The lightweight `@stellar-wallets-kit/modules/sep60` entry exports
+`rdnsToProductId` for published aliases whose registered module ID differs from
+the canonical `rdns`. It is currently empty. Applications can add aliases with
+`sep60.extraRdnsMap`; explicit aliases take precedence over direct claims. Only
+verified publisher identities belong in either map.
+
 Documentation: https://stellarwalletskit.dev/wallets/supported-wallets-v3

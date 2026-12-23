@@ -16,6 +16,7 @@ import type { Unsubscribe } from "@stellar-wallets-kit/core";
 import { getDefaultKit } from "../state/default-instance.js";
 import type { SwkButtonProps } from "../components/kit-button.js";
 import { getDefaultKitUi } from "./session.js";
+import { configureSep60, refreshSupportedWallets as refreshWithSep60 } from "./sep60.js";
 
 /**
  * V2-compatible static facade over the default kit instance.
@@ -42,6 +43,7 @@ export class StellarWalletsKit {
       selectedWalletId: params.selectedWalletId,
       network: params.network,
     });
+    configureSep60(kit, params.sep60);
     const ui = getDefaultKitUi();
     if (params.theme) ui.setTheme(params.theme);
     if (params.authModal) {
@@ -149,7 +151,7 @@ export class StellarWalletsKit {
   }
 
   static async refreshSupportedWallets(): Promise<ISupportedWallet[]> {
-    return getDefaultKit().refreshSupportedWallets();
+    return refreshWithSep60(getDefaultKit());
   }
 
   /**

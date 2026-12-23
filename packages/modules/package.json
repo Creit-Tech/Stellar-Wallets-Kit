@@ -17,6 +17,16 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./sep60": {
+      "import": {
+        "types": "./dist/types/sep60.d.ts",
+        "default": "./dist/sep60.js"
+      },
+      "require": {
+        "types": "./dist/types/sep60.d.cts",
+        "default": "./dist/sep60.cjs"
+      }
+    },
     "./wallets/albedo": {
       "import": {
         "types": "./dist/types/wallets/albedo.d.ts",
@@ -290,6 +300,7 @@
       ],
       "files": [
         "index.ts",
+        "sep60.ts",
         "wallets/**/*.ts",
         "utils/**/*.ts",
         "tsconfig.json",

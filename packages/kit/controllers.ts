@@ -2,6 +2,7 @@ import { ModuleType, type IKitError } from "@stellar-wallets-kit/core";
 import { type ISupportedWallet, SwkAppRoute } from "./types/index.js";
 import { getDefaultKitUi, type KitUi } from "./sdk/session.js";
 import { navigateTo } from "./components/router.js";
+import { isSep60ClaimedLegacy } from "./sdk/sep60.js";
 
 const connectionRequests = new WeakMap<KitUi, number>();
 
@@ -38,7 +39,7 @@ export function sortSupportedWallets(
 /** Selects and connects a wallet on this exact UI session's core kit. */
 export async function connectWallet(item: ISupportedWallet, ui: KitUi = getDefaultKitUi()): Promise<void> {
   if (!item.isAvailable) {
-    globalThis.open(item.url, "_blank", "noopener,noreferrer");
+    if (!isSep60ClaimedLegacy(ui.kit, item.id)) globalThis.open(item.url, "_blank", "noopener,noreferrer");
     return;
   }
 

@@ -27,6 +27,8 @@ features:
     details: React and Angular adapters expose instance state through hooks and signals while reusing the shared wallet UI.
   - title: Custom modules and themes
     details: Add SEP-0043 wallet modules and customize the built-in components with CSS theme variables.
+  - title: SEP-60 provider discovery
+    details: Opt into event-based discovery for announced SEP-43 wallets, including late picker updates and custom rdns mappings.
 ---
 
 ## Getting started

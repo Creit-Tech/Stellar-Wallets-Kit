@@ -1,6 +1,8 @@
 import { makeEnvironmentProviders, type EnvironmentProviders } from "@angular/core";
-import { Kit, type KitConfig } from "@stellar-wallets-kit/core";
+import { Kit } from "@stellar-wallets-kit/core";
+import { configureSep60 } from "@stellar-wallets-kit/kit/sdk";
 import { getDefaultKit } from "@stellar-wallets-kit/kit/state";
+import type { KitConfigWithSep60 } from "@stellar-wallets-kit/kit/types";
 import { STELLAR_WALLETS_KIT } from "./token.js";
 
 /**
@@ -14,13 +16,18 @@ import { STELLAR_WALLETS_KIT } from "./token.js";
  *   `disconnect()`/`dispose()` explicitly when your application is done
  *   with it.
  */
-export function provideStellarWalletsKit(instanceOrConfig?: Kit | KitConfig): EnvironmentProviders {
+export function provideStellarWalletsKit(instanceOrConfig?: Kit | KitConfigWithSep60): EnvironmentProviders {
   return makeEnvironmentProviders([
     {
       provide: STELLAR_WALLETS_KIT,
       useFactory: (): Kit => {
         if (instanceOrConfig instanceof Kit) return instanceOrConfig;
-        if (instanceOrConfig) return new Kit(instanceOrConfig);
+        if (instanceOrConfig) {
+          const { sep60, ...coreConfig } = instanceOrConfig;
+          const kit = new Kit(coreConfig);
+          configureSep60(kit, sep60);
+          return kit;
+        }
         return getDefaultKit();
       },
     },

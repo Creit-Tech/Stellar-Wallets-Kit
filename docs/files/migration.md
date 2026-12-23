@@ -33,6 +33,7 @@ the exact `@stellar-wallets-kit/kit` artifact and version. We don't plan to depr
 | `@stellar-wallets-kit/kit`     |
 | `@stellar-wallets-kit/core`    |
 | `@stellar-wallets-kit/modules` |
+| `@stellar-wallets-kit/sep60`   |
 | `@stellar-wallets-kit/react`   |
 | `@stellar-wallets-kit/angular` |
 
@@ -177,6 +178,25 @@ state when an attached module needs the owning instance's guarded storage.
 See [creating a wallet module](/wallets/create-wallet-module) for the contract
 and cleanup outline. Third-party module packages should declare core as a peer
 dependency and avoid importing monorepo-internal source files.
+
+## Canonical SEP-60 product IDs
+
+Built-in modules with a documented SEP-60 identity use that canonical `rdns` as
+their `productId`. `VARIAL_ID` and the deprecated `FREIGHTER_ID` alias are now
+`app.freighter` instead of `varial`:
+
+```ts
+import { StellarWalletsKit } from "@stellar-wallets-kit/kit";
+import { VARIAL_ID } from "@stellar-wallets-kit/kit/modules/varial";
+
+StellarWalletsKit.setWallet(VARIAL_ID); // app.freighter
+```
+
+The `./modules/varial` import path is unchanged. Applications importing the ID
+constant receive the new value automatically. Raw usages of `varial` and
+persisted selections containing that previous ID must be migrated or reconnected;
+there is no automatic storage migration. See the
+[SEP-60 discovery guide](/wallets/sep60) for direct claims and custom aliases.
 
 ## Framework adapters
 

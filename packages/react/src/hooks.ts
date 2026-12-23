@@ -9,6 +9,7 @@ import {
   type KitEventWalletSelected,
   type KitStateSnapshot,
 } from "@stellar-wallets-kit/core";
+import { refreshSupportedWallets } from "@stellar-wallets-kit/kit/sdk";
 import { useKit, useKitReady } from "./provider.js";
 
 const hydrationSnapshots = new WeakMap<Kit, KitStateSnapshot>();
@@ -81,12 +82,20 @@ export function useSupportedWallets(): {
   const ready = useKitReady();
   const snapshot = useKitState();
   const wallets = snapshot.allowedWallets;
+  const disposed = useRef(false);
 
   useEffect(() => {
-    if (ready) void kit.refreshSupportedWallets();
+    disposed.current = false;
+    return kit.onDispose(() => {
+      disposed.current = true;
+    });
+  }, [kit]);
+
+  useEffect(() => {
+    if (ready && !disposed.current) void refreshSupportedWallets(kit);
   }, [kit, ready, snapshot.modules]);
 
-  const refresh = useCallback((): Promise<ISupportedWallet[]> => kit.refreshSupportedWallets(), [kit]);
+  const refresh = useCallback((): Promise<ISupportedWallet[]> => refreshSupportedWallets(kit), [kit]);
 
   return { wallets, refresh };
 }

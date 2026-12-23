@@ -7,6 +7,7 @@
     "@stellar-wallets-kit/kit": "3.0.0-alpha.0",
     "@stellar-wallets-kit/react": "3.0.0-alpha.0",
     "@stellar-wallets-kit/angular": "3.0.0-alpha.0",
+    "@stellar-wallets-kit/sep60": "3.0.0-alpha.1",
     "docs": "3.0.0",
     "vanilla-vite-example": "0.0.0",
     "vite-preact-example": "0.0.0",

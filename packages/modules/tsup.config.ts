@@ -2,6 +2,7 @@ import { defineConfig } from "tsup";
 
 export const entries: Record<string, string> = {
   index: "index.ts",
+  sep60: "sep60.ts",
 };
 
 // One entry per wallet, so consumers do not load every integration from the root.

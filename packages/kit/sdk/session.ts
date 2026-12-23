@@ -31,6 +31,7 @@ import {
 import { navigateTo, resetHistory } from "../components/router.js";
 import { invalidateKitConnections } from "../controllers.js";
 import { animateModalEnter, animateModalExit } from "../components/modal-animation.js";
+import { refreshSupportedWallets } from "./sep60.js";
 
 export interface KitUiSignals {
   mode: Signal<SwkAppMode>;
@@ -264,7 +265,7 @@ export class KitUi {
       ),
     );
 
-    void this.kit.refreshSupportedWallets().catch((error) => cleanup(error));
+    void refreshSupportedWallets(this.kit).catch((error) => cleanup(error));
     return {
       promise,
       closed,

@@ -64,6 +64,11 @@ smaller client graph.
   application HTML does not need Node-global shims.
 - Browser/device availability still returns unavailable where applicable and
   must not be confused with an SSR-safe import.
+- `@stellar-wallets-kit/sep60` is import-safe, but `Sep60Discovery` is a browser
+  API. The default facade, React, and Angular lazy-load it only when enabled and
+  fall back to normal core discovery during SSR without dispatching events.
+  Independent manual integrations should construct discovery only in their
+  client path. See the [SEP-60 guide](/wallets/sep60#security-and-ssr).
 
 ## Storage and hydration
 

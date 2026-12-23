@@ -170,6 +170,17 @@ const secondKit = new Kit({
 });
 ```
 
+When a provider is discovered after initialization, use
+`kit.registerModules([module])` instead of replacing the full list with
+`setModules()`. Additive registration preserves existing modules and selection,
+notifies subscribers, and rejects duplicate instances/product IDs. Follow it
+with `kit.refreshSupportedWallets()` to update availability data.
+
+For event-based SEP-43 provider discovery, the
+[SEP-60 guide](/wallets/sep60#standalone-headless-usage) includes a complete
+headless registration example. Wallet publishers should document their stable
+`rdns` so applications and the kit registry can map it accurately.
+
 Finally, test availability timeouts, rejected requests, account/network change
 cleanup, repeated unsubscribe/detach calls, disconnect failures, and disposal
 with your wallet SDK mocked. These tests do not replace manual compatibility

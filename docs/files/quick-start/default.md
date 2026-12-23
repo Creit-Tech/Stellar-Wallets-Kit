@@ -43,6 +43,11 @@ The default helper registers integrations that need no constructor
 configuration. It does not configure WalletConnect, Ledger, Trezor, or HOT
 Wallet; see the [wallet matrix](/wallets/supported-wallets-v3).
 
+To opt into event-based discovery for wallets that announce a SEP-43 provider,
+add `sep60: { enabled: true }` to `StellarWalletsKit.init`. Announced providers
+become dynamic modules and late announcements update the picker. See the
+[SEP-60 discovery guide](/wallets/sep60) for precedence and configuration.
+
 ## Signing action and errors
 
 The following builds an unsigned sample transaction, asks the selected wallet

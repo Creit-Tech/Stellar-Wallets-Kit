@@ -29,8 +29,17 @@ const unsubscribe = kit.subscribe((snapshot) => {
 
 // Final owner teardown:
 unsubscribe();
-await kit.dispose();
+await kit.dispose(); // onDispose listeners run once as disposal starts
 ```
+
+Optional integrations can use `kit.onDispose(listener)` to release their own
+resources when final disposal starts; the returned unsubscribe is idempotent.
+
+Use `kit.registerModules([module])` to add modules without replacing or
+reattaching the existing list. Registration validates duplicate instances and
+product IDs, notifies state subscribers, and invalidates in-flight wallet
+availability discovery; call `refreshSupportedWallets()` to refresh the picker
+data afterward.
 
 Independent `Kit` instances use private in-memory session state by default.
 `storageNamespace` opts into namespaced browser persistence; `storage` supplies

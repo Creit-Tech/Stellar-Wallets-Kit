@@ -23,6 +23,16 @@ test("size report follows static and dynamic relative chunks without external im
     assert.equal(reported.fileCount, 3);
     const baseline = { entries: { example: reported }, tarballs: {} };
     assert.deepEqual(sizeViolations({ entries: { example: reported }, tarballs: {} }, baseline), []);
+    assert.deepEqual(
+      sizeViolations(
+        { entries: { example: { ...reported, rawBytes: reported.rawBytes + 3000 } }, tarballs: {} },
+        baseline,
+      ),
+      ["example raw budget exceeded"],
+    );
+    assert.deepEqual(sizeViolations({ entries: { missing: reported }, tarballs: {} }, baseline), [
+      "missing has no baseline",
+    ]);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

@@ -1,0 +1,89 @@
+{
+  "name": "@stellar-wallets-kit/sep60",
+  "version": "3.0.0-beta.1",
+  "description": "SEP-60 wallet provider discovery and SEP-43 module adapter for Stellar Wallets Kit",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack:check": "publint && attw --pack . --profile node16"
+  },
+  "wireit": {
+    "build": {
+      "command": "tsup && tsc -p tsconfig.build.json && node ../../scripts/sync-dcts.mjs",
+      "dependencies": [
+        "../core:build"
+      ],
+      "files": [
+        "src/**/*.ts",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "tsup.config.ts",
+        "package.json",
+        "../../tsconfig.base.json",
+        "../../scripts/sync-dcts.mjs"
+      ],
+      "output": [
+        "dist/**"
+      ]
+    }
+  },
+  "keywords": [
+    "Stellar",
+    "Stellar Wallets",
+    "Wallet",
+    "SEP-43",
+    "SEP-60",
+    "Discovery"
+  ],
+  "author": {
+    "name": "Creit Tech",
+    "url": "https://creit.tech"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Creit-Tech/Stellar-Wallets-Kit.git",
+    "directory": "packages/sep60"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@stellar-wallets-kit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@stellar-wallets-kit/core": "workspace:*",
+    "jsdom": "^26.0.0",
+    "publint": "^0.3.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@arethetypeswrong/cli": "^0.18.0"
+  }
+}

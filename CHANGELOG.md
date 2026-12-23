@@ -20,7 +20,7 @@
 
 ### Dependency security updates
 
-- Multiple packages updated to version without critical secutiry reports.
+- Multiple packages updated to version without critical security reports.
 
 ### Package names
 

@@ -1,6 +1,7 @@
 import { Kit } from "@stellar-wallets-kit/core";
 import { bindKitEvents } from "./events.js";
 import { installStateBridge } from "./bridge.js";
+import { resetSep60 } from "../sdk/sep60.js";
 
 let instance: Kit | undefined;
 let disposeBridge: (() => void) | undefined;
@@ -25,6 +26,7 @@ export function getDefaultKit(): Kit {
 
 /** Test-only: forgets the default instance and tears down its bridge. */
 export function resetDefaultKit(): void {
+  if (instance) resetSep60(instance);
   disposeBridge?.();
   disposeBridge = undefined;
   instance = undefined;

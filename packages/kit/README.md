@@ -19,6 +19,23 @@ The root stays lightweight: it does not export wallet modules or
 `defaultModules()`. Import each wallet from `./modules/<wallet>` or use the
 canonical helper import above.
 
+SEP-60 provider discovery is opt in. Enable it to add announced SEP-43 wallets
+as dynamic modules, including late announcements:
+
+```ts
+StellarWalletsKit.init({
+  modules: defaultModules(),
+  sep60: { enabled: true },
+});
+```
+
+A registered legacy module wins when its `productId` equals the announced `rdns`
+or is mapped as an alias; this intentionally differs from SEP-60's announced-provider
+preference. Dynamic modules use the exact lowercase `rdns` as their ID. An unavailable
+claimed legacy entry never offers an install/open action for the announced wallet.
+Use `sep60.extraRdnsMap` for custom IDs and aliases. No lone-provider auto-connect
+is performed, and announcement metadata is never an authorization boundary.
+
 V2 subpaths (`./sdk`, `./state`, `./types`, `./components`, and `./modules/*`)
 remain available in V3. `/state` mutable signals and `/modules/freighter` are
 deprecated compatibility APIs; new code should use instance snapshots and

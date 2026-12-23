@@ -102,6 +102,25 @@ For a default-package application, the canonical helper path is
 `@stellar-wallets-kit/modules/wallets/utils` path above avoids installing the
 built-in UI for a standalone headless setup.
 
+## Register modules after initialization
+
+Use `registerModules()` for providers discovered at runtime. It adds modules
+without replacing or reattaching existing ones, and rejects duplicate module
+instances and product IDs:
+
+```ts
+kit.registerModules([runtimeModule]);
+const supportedWallets = await kit.refreshSupportedWallets();
+```
+
+The `@stellar-wallets-kit/sep60` package supplies the discovery listener and a
+SEP-43-to-`ModuleInterface` adapter for announced providers. Use
+`configureSep60(kit, options)` from `@stellar-wallets-kit/kit/sdk` to reuse the
+default/framework coordinator on an existing kit, or integrate discovery and
+registration manually as shown in the
+[standalone SEP-60 example](/wallets/sep60#standalone-headless-usage). Core's
+`KitConfig` itself remains browser-agnostic and does not interpret `sep60`.
+
 ## Cleanup and SSR
 
 Unsubscribe listeners and dispose explicitly owned kits. `dispose()` awaits

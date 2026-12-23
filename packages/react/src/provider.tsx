@@ -1,15 +1,15 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Kit, type KitConfig } from "@stellar-wallets-kit/core";
-import { getKitUi } from "@stellar-wallets-kit/kit/sdk";
+import { Kit } from "@stellar-wallets-kit/core";
+import { configureSep60, getKitUi } from "@stellar-wallets-kit/kit/sdk";
 import { getDefaultKit } from "@stellar-wallets-kit/kit/state";
-import type { SwkAppTheme } from "@stellar-wallets-kit/kit/types";
+import type { KitConfigWithSep60, SwkAppTheme } from "@stellar-wallets-kit/kit/types";
 
 export interface KitProviderProps {
   children: ReactNode;
   /** An existing kit instance to share with the application. */
   kit?: Kit;
   /** Configuration for a provider-owned instance. Keep module identities stable. */
-  config?: KitConfig;
+  config?: KitConfigWithSep60;
   /** Theme applied to buttons and modals mounted by this provider's exact kit. */
   theme?: SwkAppTheme;
 }
@@ -44,7 +44,9 @@ export function KitProvider({ children, kit: suppliedKit, config, theme }: KitPr
 
   useEffect(() => {
     if (!suppliedKit && config) {
-      kit.init(config);
+      const { sep60, ...coreConfig } = config;
+      kit.init(coreConfig);
+      configureSep60(kit, sep60);
       setConfigured({ kit });
     }
     // A config should be module-level or memoized. New identities deliberately

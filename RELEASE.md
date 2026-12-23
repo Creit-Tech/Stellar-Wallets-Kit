@@ -1,15 +1,15 @@
 # Release runbook (V3)
 
-This is the operational runbook for the five canonical V3 workspace packages
-and the mirrored legacy package name (six published names total). Automation is
+This is the operational runbook for the six canonical V3 workspace packages
+and the mirrored legacy package name (seven published names total). Automation is
 configured; a configured gate is not considered passed until its verification
 is recorded below.
 
 ## Packages and channels
 
-- Canonical packages: `@stellar-wallets-kit/{kit,core,modules,react,angular}`
+- Canonical packages: `@stellar-wallets-kit/{kit,core,modules,sep60,react,angular}`
 - Mirrored legacy package: `@creit.tech/stellar-wallets-kit`
-- Versioning: the five canonical packages use a fixed Changesets release line;
+- Versioning: the six canonical packages use a fixed Changesets release line;
   the release pipeline mirrors the canonical kit at that exact version.
 - Prerelease state: `.changeset/pre.json` is in `pre` mode and currently uses
   the **beta version identifier**.
@@ -75,7 +75,7 @@ instead of depending on npm's tarball-provenance support.
 ## Normal beta / RC flow
 
 1. Add a changeset with `pnpm changeset`, then use the version-packages PR
-   produced by the release workflow. Keep all five canonical workspace packages
+   produced by the release workflow. Keep all six canonical workspace packages
    on the fixed line; the legacy mirror inherits the kit version.
 2. Validate the exact intended artifacts with **Actions → Release → Run
    workflow**, leaving `dry_run` at its default value of `true`. This runs the
@@ -96,6 +96,7 @@ instead of depending on npm's tarball-provenance support.
    npm view @creit.tech/stellar-wallets-kit dist-tags --json
    npm view @stellar-wallets-kit/core dist-tags --json
    npm view @stellar-wallets-kit/modules dist-tags --json
+   npm view @stellar-wallets-kit/sep60 dist-tags --json
    npm view @stellar-wallets-kit/react dist-tags --json
    npm view @stellar-wallets-kit/angular dist-tags --json
    ```
@@ -131,7 +132,7 @@ stray dist-tag. The release tests fail this state before publication.
    publication; Changesets creates tags only after successful publication.
 3. Let the normal `main` push workflow publish. There are no local prerelease
    versions for the retag wrapper to alter, so Changesets uses `latest`.
-4. Verify `latest` is `3.0.0` for all six published names, then announce the release.
+4. Verify `latest` is `3.0.0` for all seven published names, then announce the release.
    Changesets creates one GitHub release per canonical package. The docs
    workflow runs only for the canonical kit release, so other package releases
    cannot start duplicate deployments. It can also be dispatched independently
@@ -147,13 +148,13 @@ pnpm install --frozen-lockfile
 pnpm verify:release
 pnpm release:dry-run                 # sequencing only; no registry access
 pnpm release:publish                 # real publish; requires authorized npm auth
-pnpm release:push-tags               # push only the five verified canonical tags
+pnpm release:push-tags               # push only the six verified canonical tags
 ```
 
 Changesets creates package git tags locally but does not push them. In CI,
 `changesets/action` pushes those tags and creates GitHub releases. After a
-local publish, `release:push-tags` first verifies all five current versions in
-npm and all five corresponding local tags, then pushes only those exact refs to
+local publish, `release:push-tags` first verifies all six current versions in
+npm and all six corresponding local tags, then pushes only those exact refs to
 `origin`. It never uses `git push --tags`, so unrelated local tags are not
 included. It also does not create GitHub releases or deploy docs; dispatch the
 docs workflow manually if a local release needs a documentation update. For a
@@ -186,7 +187,7 @@ output carefully before and after any emergency repair.
   published version is a prerelease. In that case only, leave `latest` on the
   prerelease until the first stable release, and direct prerelease consumers
   to `@next`.
-- Triage post-release issues by package (core, modules, kit, react, angular)
+- Triage post-release issues by package (core, modules, sep60, kit, react, angular)
   and keep the adapter/core compatibility matrix updated.
 
 ## Release acceptance checklist
@@ -202,7 +203,7 @@ output carefully before and after any emergency repair.
       fresh-checkout execution is covered by the unchecked Actions gate above.
 - [x] No published source contains Deno references, `jsr:`/`npm:` specifiers,
       or workspace-source imports.
-- [x] Publint, Are the Types Wrong, and artifact content checks pass for all five
+- [x] Publint, Are the Types Wrong, and artifact content checks pass for all six
       canonical packages (`pnpm pack:check`); the mirrored legacy tarball passes
       content, export, runtime, and declaration checks in the packed fixture.
 - [x] The external packed-package fixture passes every export in Node ESM and

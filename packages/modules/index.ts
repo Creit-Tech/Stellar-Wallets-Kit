@@ -6,3 +6,4 @@
  * when you only need specific modules.
  */
 export * from "./wallets/utils.js";
+export * from "./sep60.js";

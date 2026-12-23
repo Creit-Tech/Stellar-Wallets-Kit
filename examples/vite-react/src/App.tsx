@@ -9,8 +9,7 @@ import {
   useKitModals,
   useWallet,
 } from "@stellar-wallets-kit/react";
-import type { KitConfig } from "@stellar-wallets-kit/core";
-import { SwkAppDarkTheme, type SwkAppTheme } from "@stellar-wallets-kit/kit/types";
+import { type KitConfigWithSep60, SwkAppDarkTheme, type SwkAppTheme } from "@stellar-wallets-kit/kit/types";
 import { defaultModules } from "@stellar-wallets-kit/kit/modules/utils";
 import { LedgerModule } from "@stellar-wallets-kit/kit/modules/ledger";
 import { TrezorModule } from "@stellar-wallets-kit/kit/modules/trezor";
@@ -29,7 +28,7 @@ const theme: SwkAppTheme = {
   foreground: "rgba(255, 255, 255, 0.87)",
 };
 
-const modules: KitConfig["modules"] = [
+const modules: KitConfigWithSep60["modules"] = [
   ...defaultModules(),
   new LedgerModule(),
   new TrezorModule({
@@ -55,7 +54,12 @@ if (walletConnectProjectId) {
   );
 }
 
-const kitConfig: KitConfig = { modules };
+const kitConfig: KitConfigWithSep60 = {
+  modules,
+  sep60: {
+    enabled: true,
+  },
+};
 
 function WalletPanel() {
   const kit = useKit();

@@ -23,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideStellarWalletsKit({
       modules: defaultModules(),
       storageNamespace: "my-angular-app:wallet:",
+      sep60: { enabled: true }, // Optional; discovery is off unless enabled.
     }),
   ],
 };
@@ -73,6 +74,11 @@ export class AppComponent {
 }
 ```
 
+The optional `sep60` block enables announced-provider discovery for the provided
+kit. `refreshSupportedWallets()` and service-mounted modals use the shared
+coordinator, and late announcements update Angular signals. See the
+[Angular SEP-60 section](/wallets/sep60#react-and-angular).
+
 The same error-handling outline applies to `signMessage`, `signAuthEntry`, and
 optional `signAndSubmitTransaction`; wallet support is not universal.
 
@@ -109,22 +115,24 @@ See [creating a wallet module](/wallets/create-wallet-module) and the
 ## Ownership and cleanup
 
 `provideStellarWalletsKit()` accepts nothing (shared default kit), a `Kit`
-instance, or a `KitConfig`. Config-created instances are not disposed
+instance, or a `KitConfigWithSep60`. Config-created instances are not disposed
 automatically. UI components clean up their mount handles and your `DestroyRef`
 callbacks should release direct event subscriptions, but final kit disposal is
 an application-owner decision:
 
 ```ts
 import { Kit } from "@stellar-wallets-kit/core";
+import { configureSep60 } from "@stellar-wallets-kit/kit/sdk";
 
 const ownedKit = new Kit({
   modules: defaultModules(),
   storageNamespace: "my-angular-app:owned-wallet:",
 });
+configureSep60(ownedKit, { enabled: true }); // Only if SEP-60 is wanted.
 // provideStellarWalletsKit(ownedKit)
 
 // At final application teardown, not during an ordinary view rerender:
-await ownedKit.dispose();
+await ownedKit.dispose(); // Also makes its SEP-60 discovery inert.
 ```
 
 ## SSR

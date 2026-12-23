@@ -215,6 +215,46 @@ describe("Kit instance", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it("registers modules additively and notifies subscribers without reattaching existing modules", async () => {
+    const firstAttach = vi.fn();
+    const secondAttach = vi.fn();
+    const first = fakeModule("first", { attach: firstAttach });
+    const second = fakeModule("second", { attach: secondAttach });
+    const kit = new Kit({ modules: [first] });
+    kit.setWallet("first");
+    await kit.fetchAddress();
+    const subscriber = vi.fn();
+    kit.subscribe(subscriber);
+
+    kit.registerModules([second]);
+
+    expect(kit.modules.map((module) => module.productId)).toEqual(["first", "second"]);
+    expect(firstAttach).toHaveBeenCalledTimes(1);
+    expect(secondAttach).toHaveBeenCalledTimes(1);
+    expect(subscriber).toHaveBeenCalledTimes(1);
+    expect(kit.getSnapshot().selectedModuleId).toEqual("first");
+    expect(kit.getSnapshot().activeAddress).toEqual("G_first");
+
+    kit.registerModules([]);
+    expect(subscriber).toHaveBeenCalledTimes(1);
+    const [firstResult, secondResult] = await kit.refreshSupportedWallets();
+    expect(firstResult.id).toEqual("first");
+    expect(secondResult.id).toEqual("second");
+  });
+
+  it("validates additive module identities before causing side effects", () => {
+    const kit = new Kit({ modules: [fakeModule("existing")] });
+    const attach = vi.fn();
+    const duplicateId = fakeModule("existing", { attach });
+    const duplicateInstance = kit.modules[0];
+
+    expect(() => kit.registerModules([duplicateId])).toThrowError(/product id "existing"/);
+    expect(() => kit.registerModules([duplicateInstance])).toThrowError(/same module instance/);
+    expect(() => kit.registerModules([fakeModule("new"), fakeModule("new")])).toThrowError(/product id "new"/);
+    expect(attach).not.toHaveBeenCalled();
+    expect(kit.modules.map((module) => module.productId)).toEqual(["existing"]);
+  });
+
   it("rolls back a partially attached module batch when validation or attach fails", () => {
     const detach = vi.fn();
     const first = fakeModule("first", { detach });
@@ -295,6 +335,23 @@ describe("Kit instance", () => {
     expect(results.find((result) => result.id === "broken")?.isAvailable).toEqual(false);
     expect(results.find((result) => result.id === "good")?.isAvailable).toEqual(true);
     expect(vi.getTimerCount()).toEqual(0);
+  });
+
+  it("notifies disposal listeners once and supports unsubscribe", async () => {
+    const kit = new Kit({ modules: [fakeModule("a")] });
+    const removed = vi.fn();
+    const disposed = vi.fn();
+    const unsubscribe = kit.onDispose(removed);
+    kit.onDispose(disposed);
+
+    unsubscribe();
+    unsubscribe();
+    await kit.dispose();
+    await kit.dispose();
+
+    expect(removed).not.toHaveBeenCalled();
+    expect(disposed).toHaveBeenCalledTimes(1);
+    expect(() => kit.onDispose(vi.fn())).toThrowError(/has been disposed/);
   });
 
   it("delivers V2-compatible initial events on subscription", () => {

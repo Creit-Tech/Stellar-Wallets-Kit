@@ -11,6 +11,7 @@ const BASELINE = resolve(ROOT_DIR, "size-baselines.json");
 const ENTRIES = {
   "default-root": "packages/kit/dist/index.js",
   "default-modules": "packages/modules/dist/index.js",
+  sep60: "packages/sep60/dist/index.js",
   "wallet-connect": "packages/modules/dist/wallets/wallet-connect.js",
   ledger: "packages/modules/dist/wallets/ledger.js",
   trezor: "packages/modules/dist/wallets/trezor.js",
@@ -65,6 +66,7 @@ export function currentSizeReport() {
       tarballs: {
         core: pack(resolve(ROOT_DIR, "packages/core"), temporary),
         modules: pack(resolve(ROOT_DIR, "packages/modules"), temporary),
+        sep60: pack(resolve(ROOT_DIR, "packages/sep60"), temporary),
         kit: pack(resolve(ROOT_DIR, "packages/kit"), temporary),
         legacy: statSync(
           packMirroredLegacyKit({
@@ -82,7 +84,7 @@ export function currentSizeReport() {
   }
 }
 
-function allowed(actual, baseline, multiplier, overhead) {
+function allowed(baseline, multiplier, overhead) {
   return Math.max(Math.ceil(baseline * multiplier), baseline + overhead);
 }
 

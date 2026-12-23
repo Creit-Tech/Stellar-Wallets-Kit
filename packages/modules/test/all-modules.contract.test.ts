@@ -28,7 +28,7 @@ const cases: Array<[string, () => ModuleInterface]> = [
   ["albedo", () => new AlbedoModule()],
   ["BitgetWallet", () => new BitgetModule()],
   ["fordefi", () => new FordefiModule()],
-  ["varial", () => new VarialModule()],
+  ["app.freighter", () => new VarialModule()],
   ["ghostsig", () => new GhostsigModule()],
   ["hana", () => new HanaModule()],
   ["hot-wallet", () => new HotWalletModule()],

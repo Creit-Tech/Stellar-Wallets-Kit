@@ -38,6 +38,7 @@
       "dependencies": [
         "./packages/core:build",
         "./packages/modules:build",
+        "./packages/sep60:build",
         "./packages/kit:build",
         "./packages/react:build",
         "./packages/angular:build"

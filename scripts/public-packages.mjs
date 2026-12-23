@@ -16,6 +16,7 @@ export const SECURITY_OVERRIDES = {
 const DEFINITIONS = [
   ["core", "@stellar-wallets-kit/core"],
   ["modules", "@stellar-wallets-kit/modules"],
+  ["sep60", "@stellar-wallets-kit/sep60"],
   ["kit", "@stellar-wallets-kit/kit"],
   ["react", "@stellar-wallets-kit/react"],
   ["angular", "@stellar-wallets-kit/angular"],

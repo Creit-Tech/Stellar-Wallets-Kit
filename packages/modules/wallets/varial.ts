@@ -12,7 +12,8 @@ declare const window: Window &
     };
   };
 
-export const VARIAL_ID: string = "varial";
+/** Canonical SEP-60 reverse-DNS identity for Freighter/Varial. */
+export const VARIAL_ID: string = "app.freighter";
 
 export class VarialModule implements ModuleInterface {
   moduleType: ModuleType = ModuleType.HOT_WALLET;

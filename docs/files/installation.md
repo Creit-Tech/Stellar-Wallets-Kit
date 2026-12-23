@@ -25,6 +25,7 @@ application's direct Stellar SDK dependency.
 | `@stellar-wallets-kit/kit`     | It combines both `core` and `modules` and works with any framework; built-in UI and static facade |
 | `@stellar-wallets-kit/core`    | Headless instances, custom UI, custom modules, and explicit storage ownership                     |
 | `@stellar-wallets-kit/modules` | Built-in wallet modules for a headless/custom setup                                               |
+| `@stellar-wallets-kit/sep60`   | Optional SEP-60 provider discovery and SEP-43 adapter for a custom headless integration           |
 | `@stellar-wallets-kit/react`   | React / Next.js applications (it installs the default kit too)                                    |
 | `@stellar-wallets-kit/angular` | Angular applications (it installs the default kit too)                                            |
 
