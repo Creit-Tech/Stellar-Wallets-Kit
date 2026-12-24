@@ -27,3 +27,4 @@ overrides:
   postcss: ^8.5.18
   sharp: ^0.35.5
   zod: ^4.6.6
+  es-toolkit: ^1.53.1
