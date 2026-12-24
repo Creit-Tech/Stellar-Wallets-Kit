@@ -50,6 +50,8 @@ const MODULES_ENTRIES = [
   "@stellar-wallets-kit/modules/sep60",
   "@stellar-wallets-kit/sep60",
   ...WALLETS.map((w) => `@stellar-wallets-kit/modules/wallets/${w}`),
+  // Nido ships in the modules package only; the kit export map is frozen to the V2 paths.
+  "@stellar-wallets-kit/modules/wallets/nido",
   "@stellar-wallets-kit/modules/wallets/utils",
   "@stellar-wallets-kit/modules/wallets/trezor-transform",
 ];

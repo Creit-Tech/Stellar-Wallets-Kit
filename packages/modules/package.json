@@ -157,6 +157,16 @@
         "default": "./dist/wallets/metamask.cjs"
       }
     },
+    "./wallets/nido": {
+      "import": {
+        "types": "./dist/types/wallets/nido.d.ts",
+        "default": "./dist/wallets/nido.js"
+      },
+      "require": {
+        "types": "./dist/types/wallets/nido.d.cts",
+        "default": "./dist/wallets/nido.cjs"
+      }
+    },
     "./wallets/noir": {
       "import": {
         "types": "./dist/types/wallets/noir.d.ts",

@@ -28,6 +28,7 @@ The module-list helpers are available from
 | Ledger        | `LEDGER`         | Hardware wallet | -                  | -                | WebUSB-capable browser and user gesture/device permission; vendor `Buffer` supplied lazily         |
 | LOBSTR        | `lobstr`         | Hot wallet      | Yes                | -                | Browser extension injection                                                                        |
 | MetaMask      | `metamask`       | Hot wallet      | Yes                | Yes              | SEP-0043 through `@metamask/multichain-api-client`; provider required                              |
+| Nido          | `nido`           | Smart account   | -                  | -                | Popup-based passkey smart account (C-address); Soroban only; `base` required; modules package only |
 | Noir          | `noir`           | Hot wallet      | Yes                | Yes              | Browser extension provider                                                                         |
 | Locker        | `locker`         | Air-gapped      | Yes                | Yes              | Browser extension plus Locker Vault signing flow                                                   |
 | OneKey Wallet | `onekey`         | Hot wallet      | Yes                | -                | Browser extension injection                                                                        |
@@ -46,14 +47,14 @@ signing errors.
 
 ## Requirements and caveats
 
-- **Constructor configuration:** Trezor and WalletConnect require parameters.
+- **Constructor configuration:** Trezor, WalletConnect and Nido require parameters.
   Fordefi does not. Add configuration-required modules explicitly instead of
   assuming `defaultModules()` supplies their application credentials.
 - **Hardware wallets:** Ledger and Trezor implement
   `HardwareWalletModuleInterface` and use the built-in account picker. Their
   browser transport/device permissions apply; their required vendor `Buffer`
   is installed automatically during initialization rather than required in app HTML.
-- **Popups:** Albedo, GHOSTSIG, and xBull V2 require a browser that permits the
+- **Popups:** Albedo, GHOSTSIG, Nido, and xBull V2 require a browser that permits the
   wallet popup. xBull V2 checks message origins and handles closed/stale popup
   channels.
 - **Optional methods:** `signMessage`, `signAuthEntry`, `getNetwork`, and

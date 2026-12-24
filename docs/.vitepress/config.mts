@@ -50,6 +50,7 @@ export default defineConfig({
           { text: "Supported wallet matrix", link: "/wallets/supported-wallets-v3" },
           { text: "Ledger wallets", link: "/wallets/ledger" },
           { text: "Trezor wallets", link: "/wallets/trezor" },
+          { text: "Nido smart accounts", link: "/wallets/nido" },
           { text: "WalletConnect", link: "/wallets/wallet-connect" },
           { text: "SEP-60 discovery", link: "/wallets/sep60" },
           { text: "Add your wallet", link: "/wallets/create-wallet-module" },
