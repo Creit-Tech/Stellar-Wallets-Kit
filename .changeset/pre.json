@@ -17,7 +17,5 @@
     "webpack-example": "0.0.0",
     "v3-e2e-tests": "0.0.0"
   },
-  "changesets": [
-    "lucky-wallets-announce"
-  ]
+  "changesets": ["lucky-wallets-announce"]
 }
