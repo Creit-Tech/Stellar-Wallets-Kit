@@ -1,6 +1,6 @@
 {
   "name": "@stellar-wallets-kit/core",
-  "version": "3.0.0-beta.1",
+  "version": "3.0.0-beta.2",
   "description": "Headless core of Stellar Wallets Kit: module contracts, instance state, storage and wallet operations",
   "type": "module",
   "main": "./dist/index.cjs",
