@@ -1,6 +1,6 @@
 {
   "name": "@stellar-wallets-kit/kit",
-  "version": "3.0.0-beta.1",
+  "version": "3.0.0-beta.2",
   "description": "A kit to handle all Stellar Wallets at once",
   "type": "module",
   "main": "./dist/index.cjs",

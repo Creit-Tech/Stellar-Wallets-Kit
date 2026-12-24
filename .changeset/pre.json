@@ -13,7 +13,9 @@
     "vite-preact-example": "0.0.0",
     "vite-react-example": "0.0.0",
     "nextjs-example": "0.0.0",
-    "angular-example": "0.0.0"
+    "angular-example": "0.0.0",
+    "webpack-example": "0.0.0",
+    "v3-e2e-tests": "0.0.0"
   },
-  "changesets": []
+  "changesets": ["lucky-wallets-announce"]
 }

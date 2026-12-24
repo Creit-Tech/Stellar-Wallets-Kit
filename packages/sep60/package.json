@@ -1,6 +1,6 @@
 {
   "name": "@stellar-wallets-kit/sep60",
-  "version": "3.0.0-beta.1",
+  "version": "3.0.0-beta.2",
   "description": "SEP-60 wallet provider discovery and SEP-43 module adapter for Stellar Wallets Kit",
   "type": "module",
   "main": "./dist/index.cjs",
